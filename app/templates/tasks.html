@@ -17,6 +17,7 @@
   <section class="tasks-stack">
     {% include 'fragments/lanes.html' %}
     {% include 'fragments/queue.html' %}
+    {% with compact = False %}{% include 'fragments/waiting_client.html' %}{% endwith %}
     {% include 'fragments/history.html' %}
   </section>
 {% endblock %}

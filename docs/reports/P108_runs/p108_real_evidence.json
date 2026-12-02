@@ -1,0 +1,60 @@
+{
+  "at": "2026-11-21T11:59:55.998Z",
+  "port": 8799,
+  "checks": [
+    {
+      "test_id": "p108.discovery",
+      "expected": "capability_tasks=true y 18 contratos",
+      "observed": {
+        "ok": true,
+        "detail": "capability_tasks=True contratos=18"
+      },
+      "at": "2026-11-21T11:59:41.009Z"
+    },
+    {
+      "test_id": "p108.text_generate_real",
+      "expected": "COMPLETED con 1 entregable y SHA",
+      "observed": {
+        "ok": true,
+        "detail": "status=COMPLETED artifacts=1 sha=c74b98e69aa3ec4f"
+      },
+      "at": "2026-11-21T11:59:54.012Z"
+    },
+    {
+      "test_id": "p108.replay_200",
+      "expected": "200 replay con la misma tarea",
+      "observed": {
+        "ok": true,
+        "detail": "status=200 misma_tarea=True"
+      },
+      "at": "2026-11-21T11:59:54.014Z"
+    },
+    {
+      "test_id": "p108.conflicto_409",
+      "expected": "409 IDEMPOTENCY_CONFLICT",
+      "observed": {
+        "ok": true,
+        "detail": "status=409"
+      },
+      "at": "2026-11-21T11:59:54.016Z"
+    },
+    {
+      "test_id": "p108.embedding_real",
+      "expected": "COMPLETED con vector y SHA",
+      "observed": {
+        "ok": true,
+        "detail": "status=COMPLETED shape=[1, 1024]"
+      },
+      "at": "2026-11-21T11:59:55.765Z"
+    },
+    {
+      "test_id": "p108.negativos_reales",
+      "expected": "404/409/403/422",
+      "observed": {
+        "ok": true,
+        "detail": "unknown=404 unavailable=409 cloud=403 seed=422"
+      },
+      "at": "2026-11-21T11:59:55.775Z"
+    }
+  ]
+}

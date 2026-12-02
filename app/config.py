@@ -456,6 +456,23 @@ class System1Config(BaseModel):
         return self
 
 
+class CapabilityTasksConfig(BaseModel):
+    """Extensión capability-tasks (P108, contrato 10 del paquete LARM).
+
+    Aditiva y APAGADA por defecto: no cambia ninguna petición de /tasks
+    (chat/embedding) ni de System1. Cuando se enciende, el broker anuncia
+    `capability_tasks` y el mapa `capability_contracts` (18 capacidades del
+    contrato 08) y acepta jobs asíncronos por capability con schema estricto,
+    idempotencia 202/200/409 y exactly 1 entregable final con SHA.
+    """
+
+    enabled: bool = False
+    # Cuota de medios por job (contrato 10: cuota y timeout de job).
+    media_quota_bytes: int = Field(default=256 * 1024 * 1024, gt=0)
+    # Plazo por defecto de un job sin timeout explícito.
+    timeout_seconds: float = Field(default=300.0, gt=0, le=3600)
+
+
 class SandboxConfig(BaseModel):
     """Sandbox de ejecución de código (skill run_code de la estrategia agent).
 
@@ -1092,6 +1109,7 @@ class BrokerConfig(BaseModel):
     sandbox: SandboxConfig = Field(default_factory=SandboxConfig)
     mcp: MCPConfig = Field(default_factory=MCPConfig)
     system1: System1Config = Field(default_factory=System1Config)
+    capability_tasks: CapabilityTasksConfig = Field(default_factory=CapabilityTasksConfig)
     resources: ResourceConfig = Field(default_factory=ResourceConfig)
     routing: RoutingConfig = Field(default_factory=RoutingConfig)
     model_quarantine: ModelQuarantineConfig = Field(default_factory=ModelQuarantineConfig)

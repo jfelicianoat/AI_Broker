@@ -56,7 +56,8 @@
       <a class="button secondary" href="/dashboard/tasks/{{ active.task.task_id }}">Ver resultado</a>
       <button class="button danger" type="button"
               hx-post="/dashboard/actions/tasks/{{ active.task.task_id }}/cancel"
-              hx-confirm="Cancelar tarea activa {{ active.task.task_id }}?">Cancelar tarea</button>
+              hx-confirm="¿Cancelar la tarea activa {{ active.task.task_id }}? Se interrumpirá entre invocaciones y lo ya generado no se entregará."
+              data-success="Cancelación solicitada: la tarea se detendrá entre invocaciones">Cancelar tarea</button>
     </div>
   {% else %}
     <div class="empty-state tall">

@@ -45,6 +45,14 @@ En ambos modos se muestran longitud, cota conservadora de contexto y errores ant
 - La UI desactiva sustitución cuando se solicita probar exactamente ese modelo.
 - Puede habilitarse fallback explícitamente; nunca se activa de forma implícita.
 
+### Automática — el broker elige (desde 2026-11-20)
+
+- `execution.strategy = auto`, sin `target_model` ni lista de proveedores: el broker elige.
+- Con `strategy_router.enabled`, el meta-router clasifica la petición y elige estrategia y modelos; la decisión y sus motivos quedan en el detalle de la tarea y en **Enrutamiento**. Con el meta-router desactivado se resuelve a modelo único y el modelo sale del ranking de tiempo esperado; la página lo avisa y enlaza a Configuración.
+- La frontera de datos sale solo de la clasificación, igual que por API: con `confidential` o `local_only` el contrato acota las skills por defecto a las locales en vez de rechazar la petición.
+- Admite el troceo de adjuntos que no caben (`long_context: map_reduce`), como `single`.
+- Motivo: la página Enrutamiento invitaba a probar `auto` «desde el probador» y el probador no lo ofrecía; el meta-router solo se podía ejercitar por API.
+
 ### Mixture of LLMs determinado
 
 - `execution.strategy = mixture_of_agents`.

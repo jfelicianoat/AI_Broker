@@ -248,6 +248,20 @@ def _field(model: Any, name: str) -> int:
     return int(value or 0)
 
 
+def ollama_log_applies(config: Any) -> bool:
+    """¿El log local de Ollama describe un runtime que este broker usa?"""
+    from urllib.parse import urlparse
+
+    processing = getattr(config, "processing", None)
+    if getattr(processing, "provider_mode", "real") != "real":
+        return False
+    ollama = getattr(getattr(config, "providers", None), "ollama", None)
+    if ollama is None or not getattr(ollama, "enabled", False):
+        return False
+    host = (urlparse(str(getattr(ollama, "base_url", ""))).hostname or "").lower()
+    return host in {"127.0.0.1", "localhost", "::1"}
+
+
 def build_report(
     *,
     budget_bytes: int,
@@ -255,6 +269,7 @@ def build_report(
     loaded_models: list[Any],
     lmstudio_urls: list[str],
     since_hours: int = 48,
+    runtime_log: bool = True,
 ) -> ResidencyReport:
     """Informe de residencia a partir del snapshot que ya tiene el panel.
 
@@ -262,7 +277,19 @@ def build_report(
     reciben ya resueltos en vez de volver a pedir `/api/ps` para que el panel
     describa el MISMO instante que pinta arriba y no dos lecturas distintas.
     """
-    log = scan_runtime_log(since_hours)
+    # El log es el de Ollama EN ESTE PC. Si Ollama no es un proveedor local
+    # activo del broker (modo bootstrap, desactivado o en otra máquina), sus
+    # desalojos no son del runtime que el broker usa: hasta 2026-11-20 se
+    # pintaban igual, como si lo fueran.
+    log: dict[str, Any] = (
+        scan_runtime_log(since_hours) if runtime_log
+        else {"evictions": [], "pool_bytes": None, "available": False}
+    )
+    unavailable_reason = None
+    if not runtime_log:
+        unavailable_reason = "Ollama no es un proveedor local activo de este broker"
+    elif not log["available"]:
+        unavailable_reason = "No hay log de Ollama en este equipo"
     evictions = log["evictions"]
     pool_bytes = log["pool_bytes"]
     free_ram = system_free_bytes()
@@ -368,5 +395,6 @@ def build_report(
         eviction_window_hours=since_hours,
         last_eviction_at=last_eviction,
         log_available=bool(log["available"]),
+        log_unavailable_reason=unavailable_reason,
         findings=findings,
     )

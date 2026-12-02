@@ -102,7 +102,7 @@
                         <td><strong>{{ model.name }}</strong></td>
                         <td>{{ model.provider }}</td>
                         <td>{{ model.deployment }}</td>
-                        <td>{{ model.context_window or 'N/D' }}</td>
+                        <td>{{ model.context_window|thousands if model.context_window else 'N/D' }}</td>
                         <td>{{ (model.capabilities or [])|join(', ') if model.capabilities else 'N/D' }}</td>
                         <td {% if model.features_checked_at %}title="Sondeado {{ model.features_checked_at }}"{% endif %}>{{ model|model_features_text }}</td>
                         {% set catalog = model.catalog or {} %}

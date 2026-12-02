@@ -5,6 +5,18 @@
      hx-swap="outerHTML"
      data-refresh-pauseable
      {% endif %}>
+  {% if not terminal %}
+    {# Toda tarea viva se puede cancelar desde su detalle. Antes solo desde la
+       cola o la tarea activa, así que una en `waiting_for_tools` —que no sale
+       en ninguna de las dos— no tenía forma de pararse desde el panel. #}
+    <div class="panel-actions detail-actions">
+      <span>{{ detail.task.status|status_label }}</span>
+      <button class="button danger compact" type="button"
+              hx-post="/dashboard/actions/tasks/{{ detail.task.task_id }}/cancel"
+              hx-confirm="¿Cancelar la tarea {{ detail.task.task_id }}? Si está ejecutándose se detendrá entre invocaciones."
+              data-success="Tarea cancelada">Cancelar tarea</button>
+    </div>
+  {% endif %}
   {% if detail.error %}
     <div class="alert danger">
       <strong>{{ task_result.error_code or 'Error' }}</strong>
@@ -185,7 +197,7 @@
       <p>El agente ha solicitado herramientas que debe ejecutar tu aplicación. Envía los resultados a <code>POST /api/v1/tasks/{{ detail.task.task_id }}/tool_results</code> para reanudar.</p>
       <ul>
         {% for call in detail.result.pending_tool_calls %}
-          <li><strong>{{ call.name }}</strong> <small>(id {{ call.id }})</small> — {{ call.arguments | tojson }}</li>
+          <li><strong>{{ call.name }}</strong> <small>(id {{ call.id }})</small> — {{ call.arguments | pretty_json(None) }}</li>
         {% endfor %}
       </ul>
     </div>
@@ -215,7 +227,7 @@
               <div class="agent-step-head">
                 <span class="badge badge-neutral">#{{ payload.get('iteration', loop.index) }}</span>
                 <strong>{{ payload.get('skill') }}</strong>
-                <small>{{ payload.get('arguments') | tojson }}</small>
+                <small>{{ payload.get('arguments') | pretty_json(None) }}</small>
               </div>
               <pre class="agent-step-result">{{ payload.get('result_preview') }}{% if payload.get('result_chars', 0) > 500 %} […{{ payload.result_chars }} caracteres]{% endif %}</pre>
             </li>

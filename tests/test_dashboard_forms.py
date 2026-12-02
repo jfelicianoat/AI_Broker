@@ -119,7 +119,7 @@ def test_parse_custom_provider_models_preserves_previous_compatibility() -> None
     assert models[1].compatibility == "unknown"
     assert models[1].context_window == 128000
     assert _parse_custom_provider_models("lmstudio", "") == []
-    with pytest.raises(PromptTesterError, match="modelo invalido en linea 1"):
+    with pytest.raises(PromptTesterError, match="modelo inválido en la línea 1"):
         _parse_custom_provider_models("lmstudio", "modelo|no-numerico")
 
 

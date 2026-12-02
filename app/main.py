@@ -10,6 +10,7 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import (
@@ -19,6 +20,7 @@ from fastapi.openapi.docs import (
 )
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.admin_auth import (
     LOOPBACK_HOSTS,
@@ -34,11 +36,13 @@ from app.dashboard import DashboardQueryRepository, lane_capacities
 from app.dashboard_web import (
     CSRF_COOKIE_NAME,
     create_dashboard_router,
+    dashboard_error_response,
     is_https,
     load_dashboard_residency,
     load_dashboard_resources,
     set_csrf_cookie,
     valid_csrf_token_shape,
+    wants_dashboard_error_page,
 )
 from app.db import Database
 from app.dispatcher import (
@@ -74,6 +78,11 @@ from app.model_fingerprints import fingerprint_recorder
 from app.model_quarantine import load_arbiter_record, load_quarantine, load_role_unfitness
 from app.model_stats import load_model_stats
 from app.providers import build_provider
+from app.capability_tasks import (
+    CapabilityTaskStore,
+    capability_contracts_map,
+    capability_tasks_router,
+)
 from app.repository import IdempotencyConflict, QueueFull, TaskRepository, request_lane
 from app.resource_scheduler import ResourceScheduler
 from app.sandbox import SandboxExecutor
@@ -325,6 +334,10 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
             repository.requeue_interrupted_ingestion_tasks()
             for pending_file_id in ingestion.recover_pending():
                 ingestion.enqueue(repository, pending_file_id)
+            # Directorios de ficheros ya borrados que algo retuvo (antivirus,
+            # indexador): sin esto un original confidencial podía quedarse en
+            # disco hasta el siguiente borrado desde el panel.
+            ingestion.purge_deleted_leftovers()
         pruned_events = prune_terminal_task_events(
             db, older_than_days=broker_config.persistence.events_retention_days
         )
@@ -568,6 +581,22 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
         return response
 
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+    # Extensión capability-tasks (P108): aditiva y APAGADA por defecto;
+    # no cambia ninguna petición de /tasks ni de System1.
+    if broker_config.capability_tasks.enabled:
+        from app.capability_tasks import LocalOpenAIExecutor
+
+        capability_executor = LocalOpenAIExecutor(
+            broker_config.providers.ollama.base_url,
+            broker_config.capability_tasks.timeout_seconds,
+        )
+        app.include_router(
+            capability_tasks_router(
+                CapabilityTaskStore(db),
+                capability_executor,
+            )
+        )
+
     app.include_router(
         create_dashboard_router(
             queries=dashboard_queries,
@@ -606,6 +635,21 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
         if owner is None or owner != principal.client_id:
             raise HTTPException(status_code=404, detail=detail)
 
+    @app.exception_handler(StarletteHTTPException)
+    async def http_exception_page(request: Request, exc: StarletteHTTPException):
+        # Navegación del operador a una página del panel que no existe: página
+        # explicada con salida. Todo lo demás (API, fragmentos, acciones)
+        # conserva la respuesta JSON de siempre.
+        if wants_dashboard_error_page(request, exc.status_code):
+            try:
+                # Sin sesión no se enseña el armazón del panel: una ruta que no
+                # existe responde como siempre (JSON), igual que la API.
+                verify_admin_access(request, broker_config)
+            except HTTPException:
+                return await http_exception_handler(request, exc)
+            return dashboard_error_response(request, exc.status_code, exc.detail)
+        return await http_exception_handler(request, exc)
+
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         # FastAPI validates the body before the handler checks the token, so an
@@ -627,7 +671,7 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
             status_code=422,
             content={
                 "code": "CONTRACT_VALIDATION_FAILED",
-                "message": "Request does not satisfy Broker contract v1",
+                "message": f"Request does not satisfy Broker contract {CONTRACT_VERSION}",
                 "fields": jsonable_encoder(exc.errors(), custom_encoder={ValueError: str}),
             },
         )
@@ -643,8 +687,21 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
         return system1.metrics()
 
     @app.post("/api/v1/tasks", response_model=TaskAcceptedResponse, status_code=202)
-    def create_task(payload: TaskCreateRequest, response: Response, request: Request) -> TaskAcceptedResponse:
+    def create_task(payload: TaskCreateRequest, response: Response, request: Request) -> TaskAcceptedResponse | JSONResponse:
         principal = _api_principal(request)
+        if payload.content.inputs is None and not payload.content.prompt.strip():
+            # El esquema exige longitud >= 1 y un prompt de solo espacios la
+            # cumple: llegaba al modelo una petición vacía que se pagaba igual.
+            # Se rechaza aquí y no en el esquema para no invalidar al releerlas
+            # las tareas antiguas que ya se guardaron así.
+            return JSONResponse(status_code=422, content={
+                "code": "CONTRACT_VALIDATION_FAILED",
+                "message": f"Request does not satisfy Broker contract {CONTRACT_VERSION}",
+                "fields": [{
+                    "type": "value_error", "loc": ["body", "content", "prompt"],
+                    "msg": "Value error, content.prompt must contain non-whitespace text",
+                }],
+            })
         # Un cliente solo puede adjuntar sus ficheros. Se comprueba antes que
         # nada: el 404 es el mismo que el de un fichero que no existe.
         for attachment in payload.content.attachments:
@@ -757,7 +814,10 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
             response.status_code = 200
         return TaskAcceptedResponse(
             task_id=task.task_id,
-            status=TaskStatus.queued,
+            # Una repetición idempotente devuelve "la tarea original" (Client_API
+            # §5.2): con su estado real, no un `queued` fijo que contradecía a
+            # GET /tasks/{id} cuando la original ya había terminado.
+            status=TaskStatus.queued if created else task.status,
             execution_strategy=payload.execution.strategy,
             execution_preset=payload.execution.preset,
             selection_mode=payload.execution.selection.mode,
@@ -972,10 +1032,19 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
         return PlainTextResponse(content, media_type="text/markdown; charset=utf-8")
 
     @app.get("/api/v1/queue", response_model=QueueResponse)
-    def get_queue() -> QueueResponse:
+    def get_queue(request: Request) -> QueueResponse:
         # Lectura abierta a propósito: solo ids, estados y posiciones — sin
         # prompts ni resultados. Reordenar (PATCH) sí exige credencial.
-        return repository.list_queue()
+        queue = repository.list_queue()
+        try:
+            verify_admin_access(request, broker_config)
+        except HTTPException:
+            # `memory_wait` dice qué modelo pidió cada tarea y qué hay cargado:
+            # con tokens por cliente, eso es información de otros clientes.
+            # Solo lo ve el operador (o cualquiera si el broker no pide token).
+            for item in (*queue.pending, *queue.active):
+                item.memory_wait = None
+        return queue
 
     @app.patch("/api/v1/queue", response_model=QueueResponse)
     def reorder_queue(payload: QueueReorderRequest, request: Request) -> QueueResponse:
@@ -1122,6 +1191,8 @@ def create_app(config: BrokerConfig | None = None, config_path: str | Path = "br
     async def capabilities() -> BrokerCapabilitiesResponse:
         larm_capabilities = await larm_bridge_capabilities(provider)
         return BrokerCapabilitiesResponse(
+            capability_tasks=broker_config.capability_tasks.enabled,
+            capability_contracts=capability_contracts_map() if broker_config.capability_tasks.enabled else None,
             **larm_capabilities,
             system1_judgments=broker_config.system1.enabled,
             system1_semantic_routing=broker_config.system1.enabled and broker_config.system1.routing.enabled,

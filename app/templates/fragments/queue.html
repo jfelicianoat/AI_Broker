@@ -114,16 +114,20 @@
           <td class="align-right actions">
             <button class="link-button" type="button"
                     hx-post="/dashboard/actions/queue/{{ task.task_id }}/top"
+                    data-success="Tarea movida al principio de la cola"
                     aria-label="Mover tarea {{ task.task_id }} al principio">Al principio</button>
             <button class="link-button" type="button"
                     hx-post="/dashboard/actions/queue/{{ task.task_id }}/up"
+                    data-success="Tarea subida un puesto"
                     aria-label="Subir tarea {{ task.task_id }}">Subir</button>
             <button class="link-button" type="button"
                     hx-post="/dashboard/actions/queue/{{ task.task_id }}/down"
+                    data-success="Tarea bajada un puesto"
                     aria-label="Bajar tarea {{ task.task_id }}">Bajar</button>
             <button class="link-button danger" type="button"
                     hx-post="/dashboard/actions/tasks/{{ task.task_id }}/cancel"
-                    hx-confirm="Cancelar tarea {{ task.task_id }}?">Cancelar</button>
+                    hx-confirm="¿Cancelar la tarea {{ task.task_id }}? Saldrá de la cola y no se ejecutará."
+                    data-success="Tarea cancelada">Cancelar</button>
           </td>
         </tr>
       {% endfor %}

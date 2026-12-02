@@ -506,7 +506,7 @@ def test_operational_dashboard_renders_and_queue_actions_work(tmp_path: Path) ->
     assert "Historial" in tasks_page.text
     assert fragment.status_code == 200
     assert first["task_id"] in fragment.text
-    assert f"Cancelar tarea {first['task_id']}?" in fragment.text
+    assert f"¿Cancelar la tarea {first['task_id']}?" in fragment.text
     assert moved.status_code == 204
     assert moved.headers["hx-trigger"] == "dashboard-refresh"
     assert reordered[0]["task_id"] == second["task_id"]
@@ -1071,7 +1071,7 @@ def test_prompt_tester_validates_enqueues_and_reports_errors(tmp_path: Path) -> 
             data={"csrf_token": token, "action": "validate", "prompt": "   ", "strategy": "single"},
         )
         assert empty.status_code == 200
-        assert "no puede estar vacio" in empty.text
+        assert "no puede estar vacío" in empty.text
 
         bad_json = client.post(
             "/dashboard/actions/prompt-tester",
@@ -1085,7 +1085,7 @@ def test_prompt_tester_validates_enqueues_and_reports_errors(tmp_path: Path) -> 
             },
         )
         assert bad_json.status_code == 200
-        assert "JSON de entrada invalido" in bad_json.text
+        assert "JSON de entrada inválido" in bad_json.text
 
 
 def test_single_model_probe_reports_errors_without_breaking(tmp_path: Path) -> None:
@@ -2077,7 +2077,7 @@ def test_prompt_tester_validates_json_without_creating_task(tmp_path: Path) -> N
     assert page.status_code == 200
     assert "Probador de Prompts" in page.text
     assert invalid.status_code == 200
-    assert "JSON de entrada invalido" in invalid.text
+    assert "JSON de entrada inválido" in invalid.text
     assert queue["pending"] == []
 
 

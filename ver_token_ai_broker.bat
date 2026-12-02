@@ -17,7 +17,7 @@ if not exist ".venv\Scripts\python.exe" (
 rem El token se genera nuevo en cada arranque y el broker lo publica en el
 rem Administrador de credenciales (servicio ai-broker, usuario
 rem session_admin_token) porque cuando arranca desatendido nadie ve su consola.
-"C:\Procesos\AI_Broker\.venv\Scripts\python.exe" -c "import keyring; t = keyring.get_password('ai-broker', 'session_admin_token'); print(t if t else 'No hay token publicado. Arranca el broker con publish_session_token: keyring en broker_config.yaml.')"
+".venv\Scripts\python.exe" -c "import keyring; t = keyring.get_password('ai-broker', 'session_admin_token'); print(t if t else 'No hay token publicado. Arranca el broker con publish_session_token: keyring en broker_config.yaml.')"
 
 echo.
 echo Cabecera para el API:  X-Admin-Token: ^<token^>

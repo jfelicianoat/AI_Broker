@@ -1,0 +1,23 @@
+{"timestamp":"2026-11-21T11:06:25.585082+00:00","level":"INFO","logger":"ai_broker","message":"logging.configured","event":"logging.configured"}
+{"timestamp":"2026-11-21T11:06:26.348523+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"GET","path":"/api/v1/health","status_code":404,"duration_ms":12.574,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:26.352672+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"GET","path":"/api/v1/capabilities","status_code":200,"duration_ms":1.79,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:26.358641+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":202,"duration_ms":4.539,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.010914+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks/7b0a3882-7455-480f-8cd0-98308df835c9/execute","status_code":200,"duration_ms":27654.896,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.013790+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"GET","path":"/api/v1/capability-tasks/7b0a3882-7455-480f-8cd0-98308df835c9","status_code":200,"duration_ms":1.335,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.015931+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":200,"duration_ms":1.009,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.017612+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":409,"duration_ms":0.763,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.019921+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":202,"duration_ms":1.411,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.258025+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks/713c967c-76f7-406b-af83-62d717e81eae/execute","status_code":200,"duration_ms":237.122,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.260216+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"GET","path":"/api/v1/capability-tasks/713c967c-76f7-406b-af83-62d717e81eae","status_code":200,"duration_ms":0.696,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.262450+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":404,"duration_ms":1.177,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.267300+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":409,"duration_ms":3.77,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.269200+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":403,"duration_ms":0.855,"client":"127.0.0.1","event":"http.request"}
+{"timestamp":"2026-11-21T11:06:54.270788+00:00","level":"INFO","logger":"ai_broker.http","message":"http.request","method":"POST","path":"/api/v1/capability-tasks","status_code":422,"duration_ms":0.785,"client":"127.0.0.1","event":"http.request"}
+P108-REAL p108.discovery: OK capability_tasks=True contratos=18
+P108-REAL p108.text_generate_real: OK status=COMPLETED artifacts=1 sha=c74b98e69aa3ec4f
+P108-REAL p108.replay_200: OK status=200 misma_tarea=True
+P108-REAL p108.conflicto_409: OK status=409
+P108-REAL p108.embedding_real: OK status=COMPLETED shape=[1, 1024]
+P108-REAL p108.negativos_reales: OK unknown=404 unavailable=409 cloud=403 seed=422
+P108 REAL: OK
+EXIT=0

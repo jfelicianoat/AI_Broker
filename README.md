@@ -115,8 +115,8 @@ La salida rechazada se guarda en la invocación con su coste real, que es la ún
 | Página | Qué ofrece |
 |---|---|
 | **Resumen** | Cola, tarea activa, latencias, coste, salud y VRAM en tiempo real |
-| **Tareas** | Cola reordenable, historial, detalle con eventos/invocaciones/prompts |
-| **Probador** | Validar y encolar pruebas de cualquier estrategia con adjuntos y skills |
+| **Tareas** | Cola reordenable, tareas en espera del cliente, historial, detalle con eventos/invocaciones/prompts y cancelación |
+| **Probador** | Validar y encolar pruebas de cualquier estrategia —incluida la automática, donde elige el broker— con adjuntos y skills |
 | **Comparación** | Carriles temporales medidos de un mixture (sin paralelismo simulado) |
 | **Modelos** | Catálogo con compatibilidad sondeada, capacidades, precios y filtros |
 | **Ficheros** | Subir adjuntos, ver estado de conversión, tokens estimados, Markdown |

@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import math
 import secrets
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal, TypeGuard
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import (
@@ -41,7 +42,7 @@ from app.config import (
 )
 from app.coordinator import ConsensusCoordinator
 from app.dashboard import DashboardQueryRepository, lane_capacities
-from app.dashboard_filters import register_filters
+from app.dashboard_filters import bytes_size, register_filters
 from app.dashboard_forms import (
     PromptTesterError,
     _apply_config_update,
@@ -61,6 +62,7 @@ from app.ingestion.detection import ALLOWED_FORMATS
 from app.ingestion.service import (
     IMAGE_MEDIA_TYPES,
     AttachmentError,
+    FileBusy,
     stream_upload_to_temp,
 )
 from app.model_references import deletion_footprint, deletion_warnings
@@ -70,7 +72,7 @@ from app.prompt_compressor import PromptCompressor
 from app.providers import OpenAICompatibleProvider, ProviderError
 from app.providers.routing import task_affinity_excluded, task_affinity_patterns
 from app.repository import IdempotencyConflict, QueueFull, TaskRepository, request_lane
-from app.residency import build_report, local_openai_provider_roots
+from app.residency import build_report, local_openai_provider_roots, ollama_log_applies
 from app.resource_scheduler import ResourceScheduler
 from app.routing_report import (
     INTERPRETATION_REQUEST_PREFIX,
@@ -211,7 +213,13 @@ def create_dashboard_router(
                 or request.url.path.startswith("/dashboard/actions")
             )
             if is_page:
-                raise HTTPException(status_code=303, headers={"Location": "/dashboard/login"}) from None
+                # Se recuerda adónde iba: sin esto, abrir un enlace a una tarea
+                # con la sesión caducada acababa en el Resumen tras el login.
+                target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+                location = "/dashboard/login"
+                if target != "/dashboard":
+                    location += "?" + urlencode({"next": target})
+                raise HTTPException(status_code=303, headers={"Location": location}) from None
             raise error
         # Sesión deslizante: si la petición trae la cookie admin, se anota una
         # renovación que _template_response reemite con timestamp fresco. Así
@@ -242,7 +250,7 @@ def create_dashboard_router(
         try:
             return await provider.models(), None
         except ProviderError as error:
-            return [], f"{error.code}: catalogo no disponible"
+            return [], f"{error.code}: catálogo no disponible"
 
     def _config_fingerprint() -> str:
         """Huella del YAML en disco: viaja oculta en el formulario de config
@@ -300,6 +308,7 @@ def create_dashboard_router(
             "health": await health_loader(),
             "resources": await resources(),
             "residency": await residency(),
+            "waiting": queries.waiting_for_client(),
             "nav_active": "resumen",
         }
         return _template_response(request, "dashboard.html", context)
@@ -313,6 +322,7 @@ def create_dashboard_router(
                 "lanes": queries.lanes_view(config),
                 "queue": queries.list_tasks(page=1, page_size=50, status=PENDING_TASK_STATUSES, origin=None),
                 "history": queries.list_terminal_tasks(page_size=20),
+                "waiting": queries.waiting_for_client(),
                 "nav_active": "tareas",
             },
         )
@@ -452,6 +462,7 @@ def create_dashboard_router(
                 "accepted": None,
                 "ready_files": _ready_file_options(),
                 "sandbox_enabled": config.sandbox.enabled,
+                "strategy_router_enabled": config.strategy_router.enabled,
                 "nav_active": "probador",
             },
         )
@@ -694,7 +705,6 @@ def create_dashboard_router(
             return []
         views: list[dict[str, Any]] = []
         for record in ingestion.list_files():
-            size_mb = record.size_bytes / (1024 * 1024)
             duration = record.meta.get("duration_seconds")
             views.append({
                 "id": record.id,
@@ -708,7 +718,9 @@ def create_dashboard_router(
                     "failed": "badge-failed",
                     "converting": "badge-queued",
                 }.get(record.status, "badge-neutral"),
-                "size_human": f"{size_mb:.1f} MB" if size_mb >= 1 else f"{record.size_bytes / 1024:.0f} KB",
+                # Misma escala que el resto del panel: antes un fichero de
+                # menos de 512 bytes salía como "0 KB", que parece vacío.
+                "size_human": bytes_size(record.size_bytes),
                 "tokens_estimate": record.meta.get("tokens_estimate"),
                 "pages": record.meta.get("pages"),
                 "error": (record.error or {}).get("message"),
@@ -859,9 +871,13 @@ def create_dashboard_router(
         if ingestion is None:
             raise HTTPException(status_code=409, detail="INGESTION_DISABLED")
         try:
-            ingestion.delete_file(file_id)
+            ingestion.delete_file(file_id, repository)
         except KeyError as error:
             raise HTTPException(status_code=404, detail="FILE_NOT_FOUND") from error
+        except FileBusy as error:
+            raise HTTPException(
+                status_code=409, detail={"code": error.code, "message": error.message},
+            ) from error
         return Response(status_code=204, headers={"HX-Trigger": "dashboard-refresh"})
 
     @protected.get("/dashboard/comparison", response_class=HTMLResponse)
@@ -941,6 +957,14 @@ def create_dashboard_router(
                     origin=None,
                 )
             },
+        )
+
+    @protected.get("/dashboard/fragments/waiting-client", response_class=HTMLResponse)
+    async def waiting_client_fragment(request: Request, compact: bool = False):
+        return templates.TemplateResponse(
+            request=request,
+            name="fragments/waiting_client.html",
+            context={"waiting": queries.waiting_for_client(), "compact": compact},
         )
 
     @protected.get("/dashboard/fragments/queue-preview", response_class=HTMLResponse)
@@ -1200,7 +1224,7 @@ def create_dashboard_router(
             updated = config.model_copy(deep=True)
             provider_config = _find_custom_provider(updated, provider_id)
             if provider_config is None:
-                raise PromptTesterError("Este modelo no admite analisis puntual desde el catalogo.")
+                raise PromptTesterError("Este modelo no admite análisis puntual desde el catálogo.")
             if not provider_config.enabled:
                 raise PromptTesterError(f"Activa el proveedor {provider_id} antes de analizar modelos.")
             result, catalog = await _probe_single_custom_model(provider_config, model_name)
@@ -1366,7 +1390,7 @@ def create_dashboard_router(
         except IdempotencyConflict:
             errors.append("La clave idempotente ya existe con otro contenido.")
         except QueueFull:
-            errors.append("La cola esta llena; no se ha creado la prueba.")
+            errors.append("La cola está llena; no se ha creado la prueba.")
 
         catalog, catalog_error = await models()
         return _template_response(
@@ -1386,12 +1410,21 @@ def create_dashboard_router(
                 "accepted": accepted,
                 "ready_files": _ready_file_options(),
                 "sandbox_enabled": config.sandbox.enabled,
+                "strategy_router_enabled": config.strategy_router.enabled,
                 "nav_active": "probador",
             },
         )
 
+    def _login_page(request: Request, *, admin_enabled: bool, error: str | None, next_path: str,
+                    status_code: int = 200):
+        response = _template_response(request, "login.html", {
+            "admin_enabled": admin_enabled, "admin_error": error, "next_path": next_path,
+        })
+        response.status_code = status_code
+        return response
+
     @public.get("/dashboard/login", response_class=HTMLResponse)
-    async def dashboard_login(request: Request):
+    async def dashboard_login(request: Request, next: str | None = None):
         try:
             admin_enabled = resolve_admin_token(config) is not None
         except AdminTokenLookupError:
@@ -1399,41 +1432,44 @@ def create_dashboard_router(
             # comporta como si hubiera token (pide credencial) en vez de
             # anunciar que la auth está desactivada.
             admin_enabled = True
-        return _template_response(
-            request,
-            "login.html",
-            {
-                "admin_enabled": admin_enabled,
-                "admin_error": None,
-            },
-        )
+        return _login_page(request, admin_enabled=admin_enabled, error=None, next_path=safe_next_path(next))
 
     @public.post("/dashboard/actions/login", response_class=HTMLResponse)
     async def dashboard_login_action(request: Request):
         form = await _read_urlencoded_form(request)
         _verify_dashboard_mutation(request, form)
+        next_path = safe_next_path(form.get("next"))
         throttle_key = request.client.host if request.client else "unknown"
-        if login_throttle.blocked_for(throttle_key) > 0:
-            raise HTTPException(status_code=429, detail="ADMIN_LOGIN_RATE_LIMITED")
+        # Los rechazos se pintan en la propia página de acceso: antes el
+        # bloqueo por intentos y el fallo del llavero llegaban como JSON crudo
+        # a un formulario HTML, sin decir cuánto esperar ni qué hacer.
+        blocked = login_throttle.blocked_for(throttle_key)
+        if blocked > 0:
+            return _login_page(
+                request, admin_enabled=True, next_path=next_path, status_code=429,
+                error=f"Demasiados intentos fallidos. Espera {math.ceil(blocked)} s y vuelve a probar.",
+            )
         try:
             expected = resolve_admin_token(config)
-        except AdminTokenLookupError as error:
+        except AdminTokenLookupError:
             # Sin backend no se puede validar ninguna credencial: 503, no login abierto.
-            raise HTTPException(status_code=503, detail="ADMIN_AUTH_BACKEND_UNAVAILABLE") from error
+            return _login_page(
+                request, admin_enabled=True, next_path=next_path, status_code=503,
+                error=("El llavero del sistema no responde, así que no se puede comprobar ningún token. "
+                       "Reintentar con otro token no lo arregla: revisa el llavero y reinicia el broker."),
+            )
         if not expected:
-            return RedirectResponse("/dashboard", status_code=303)
+            return RedirectResponse(next_path, status_code=303)
         supplied = form.get("admin_token") or ""
         if not secrets.compare_digest(supplied, expected):
             login_throttle.record_failure(throttle_key)
-            response = _template_response(
-                request,
-                "login.html",
-                {"admin_enabled": True, "admin_error": "Token de administración incorrecto."},
+            return _login_page(
+                request, admin_enabled=True, next_path=next_path, status_code=403,
+                error=("Token de administración incorrecto. Si el broker lo genera al arrancar, cambia en "
+                       "cada arranque: copia el de la consola actual o el que muestra ver_token_ai_broker.bat."),
             )
-            response.status_code = 403
-            return response
         login_throttle.reset(throttle_key)
-        response = RedirectResponse("/dashboard", status_code=303)
+        response = RedirectResponse(next_path, status_code=303)
         _set_admin_cookie(response, admin_cookie_value(expected), secure=is_https(request))
         return response
 
@@ -1504,19 +1540,28 @@ def create_dashboard_router(
         _verify_dashboard_mutation(request)
         if direction not in {"up", "down", "top"}:
             raise HTTPException(status_code=422, detail="INVALID_DIRECTION")
-        ids = [item.task_id for item in repository.list_queue().pending]
+        ids = repository.pending_task_ids()
         if task_id not in ids:
             raise HTTPException(status_code=409, detail="TASK_NOT_QUEUED")
         index = ids.index(task_id)
+        reordered: list[str] | None = None
         if direction == "top":
             if index > 0:
-                ids.insert(0, ids.pop(index))
-                repository.reorder_queue(ids)
+                reordered = list(ids)
+                reordered.insert(0, reordered.pop(index))
         else:
             target = index - 1 if direction == "up" else index + 1
             if 0 <= target < len(ids):
-                ids[index], ids[target] = ids[target], ids[index]
-                repository.reorder_queue(ids)
+                reordered = list(ids)
+                reordered[index], reordered[target] = reordered[target], reordered[index]
+        if reordered is not None:
+            try:
+                repository.reorder_queue(reordered)
+            except ValueError as error:
+                # Entre leer la cola y reescribirla entró o salió una tarea:
+                # la orden se hizo sobre una cola que ya no existe. Antes esto
+                # salía como 500; es un conflicto y se resuelve repitiendo.
+                raise HTTPException(status_code=409, detail="QUEUE_CHANGED") from error
         return Response(status_code=204, headers={"HX-Trigger": "dashboard-refresh"})
 
     router = APIRouter()
@@ -1534,6 +1579,109 @@ def _format_duration(seconds: float) -> str:
     if minutes:
         return f"{minutes} min {secs:02d} s"
     return f"{secs} s"
+
+
+# Qué contar cuando una página del panel no puede pintarse. La clave es el
+# `detail` que ya devuelven las rutas: mismo código para API y panel, pero el
+# operador ve una explicación y una salida en vez de JSON.
+_DASHBOARD_ERROR_VIEWS: dict[str, tuple[str, str, list[dict[str, str]]]] = {
+    "TASK_NOT_FOUND": (
+        "Tarea no encontrada",
+        "Esa tarea no existe en este broker: puede que el enlace sea de otra instalación "
+        "o que la retención de datos la haya borrado. Búscala en el histórico.",
+        [{"href": "/dashboard/history", "label": "Ir al histórico"},
+         {"href": "/dashboard/tasks", "label": "Ver la cola"}],
+    ),
+    "TASK_IS_NOT_MIXTURE": (
+        "Esta tarea no se puede comparar",
+        "La comparación enfrenta las propuestas de varios modelos, y solo existe en tareas "
+        "con estrategia mixture. Elige una de la lista de comparables.",
+        [{"href": "/dashboard/comparison", "label": "Ver tareas comparables"},
+         {"href": "/dashboard/history", "label": "Ir al histórico"}],
+    ),
+    "FILE_NOT_FOUND": (
+        "Fichero no encontrado",
+        "Ese fichero ya no está en el broker: se borró o el enlace es antiguo.",
+        [{"href": "/dashboard/files", "label": "Ir a Ficheros"}],
+    ),
+    "FILE_NOT_READY": (
+        "El fichero aún no está listo",
+        "La conversión a Markdown no ha terminado o falló. Su estado está en Ficheros.",
+        [{"href": "/dashboard/files", "label": "Ir a Ficheros"}],
+    ),
+    "ARTIFACT_NOT_FOUND": (
+        "Artefacto no encontrado",
+        "La tarea no tiene ese artefacto.",
+        [{"href": "/dashboard/history", "label": "Ir al histórico"}],
+    ),
+    "ARTIFACT_GONE": (
+        "Artefacto borrado",
+        "El artefacto existió, pero la retención de datos ya lo ha eliminado del disco.",
+        [{"href": "/dashboard/history", "label": "Ir al histórico"}],
+    ),
+}
+
+
+def wants_dashboard_error_page(request: Request, status_code: int) -> bool:
+    """¿Es una navegación del operador a una página del panel?
+
+    Los fragmentos y las acciones los consume dashboard.js, que necesita el
+    código en JSON para traducirlo; la API es contrato. Solo las páginas que se
+    abren en la barra de direcciones reciben HTML."""
+    path = request.url.path
+    if request.method != "GET" or not path.startswith("/dashboard"):
+        return False
+    if path.startswith(("/dashboard/fragments/", "/dashboard/actions/", "/dashboard/login")):
+        return False
+    if request.headers.get("HX-Request"):
+        return False
+    if status_code not in {404, 409, 410, 422}:
+        return False
+    return "text/html" in request.headers.get("accept", "")
+
+
+def dashboard_error_response(request: Request, status_code: int, detail: Any):
+    code = detail if isinstance(detail, str) else (detail or {}).get("code") if isinstance(detail, dict) else None
+    title, message, links = _DASHBOARD_ERROR_VIEWS.get(str(code), (
+        "No se puede mostrar esta página",
+        "La dirección no corresponde a nada que el broker pueda enseñar ahora.",
+        [{"href": "/dashboard", "label": "Ir al resumen"}],
+    ))
+    response = _template_response(request, "error.html", {
+        "error_title": title,
+        "error_message": message,
+        "error_links": links,
+        "error_code": code,
+        "status_code": status_code,
+    })
+    response.status_code = status_code
+    return response
+
+
+def safe_next_path(raw: str | None) -> str:
+    """Destino tras el login, solo si es una página de este panel.
+
+    Cualquier otra cosa (otro host, `//evil`, esquema, barra invertida, una
+    acción POST) vuelve al Resumen: aceptar un destino arbitrario convertiría
+    el login en una redirección abierta."""
+    if not raw or not raw.startswith("/dashboard") or raw.startswith("//"):
+        return "/dashboard"
+    if "\\" in raw or "://" in raw or any(ord(char) < 32 or ord(char) == 127 for char in raw):
+        return "/dashboard"
+    # Un `next` escrito a mano con acentos sin codificar se codifica en vez de
+    # descartarse; el navegador ya lo manda codificado.
+    raw = quote(raw, safe="/?&=#%:+,;@-._~")
+    path = raw.split("?", 1)[0].split("#", 1)[0]
+    # Segmentos de punto, también codificados: el navegador normaliza
+    # `/dashboard/../api/v1/usage` y `/dashboard/%2e%2e/...` fuera del panel.
+    decoded = unquote(path)
+    if any(segment in {".", ".."} for segment in decoded.split("/")) or "\\" in decoded:
+        return "/dashboard"
+    if not (decoded == "/dashboard" or decoded.startswith("/dashboard/")):
+        return "/dashboard"
+    if decoded.startswith(("/dashboard/actions/", "/dashboard/fragments/", "/dashboard/login")):
+        return "/dashboard"
+    return raw
 
 
 def _template_response(request: Request, name: str, context: dict[str, Any]):
@@ -1971,7 +2119,7 @@ def _model_probe_notice(
         return {
             "kind": "danger",
             "title": "No se ha podido comprobar el modelo",
-            "message": error or "El proveedor no ha devuelto un resultado valido.",
+            "message": error or "El proveedor no ha devuelto un resultado válido.",
         }
     label = {
         "compatible": "operativo (chat verificado)",
@@ -2147,7 +2295,7 @@ def _comparison_warnings(
     if preset == "slow" and timeline_available and not overlap_detected:
         warnings.append("slow fue solicitado, pero las invocaciones registradas no muestran solapamiento.")
     if detail.result is None:
-        warnings.append("La tarea aun no tiene resultado terminal; solo se muestra estado persistido.")
+        warnings.append("La tarea aún no tiene resultado terminal; solo se muestra el estado persistido.")
     return warnings
 
 
@@ -2266,6 +2414,7 @@ async def load_dashboard_residency(
         reserved_bytes=reserved,
         loaded_models=loaded,
         lmstudio_urls=local_openai_provider_roots(config),
+        runtime_log=ollama_log_applies(config),
     )
 
 

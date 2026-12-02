@@ -132,7 +132,7 @@ Un broker en loopback sin token configurado acepta peticiones sin cabecera. Un b
 
 Un puñado de rutas contesta `200` siempre, con token o sin él. Son metadatos —estado, catálogo, forma del contrato— y no llevan prompts, resultados, gasto ni inventario de hardware:
 
-`/health`, `/health/live`, `/health/ready`, `/api/v1/capabilities`, `/api/v1/models`, `/api/v1/models/availability`, `/api/v1/models/context` y `GET /api/v1/queue` (solo ids, estados y posiciones; reordenar con `PATCH` sí exige credencial).
+`/health`, `/health/live`, `/health/ready`, `/api/v1/capabilities`, `/api/v1/models`, `/api/v1/models/availability`, `/api/v1/models/context` y `GET /api/v1/queue` (solo ids, estados y posiciones, más el motivo de una espera de memoria; reordenar con `PATCH` sí exige credencial). La cola devuelve completas las tareas pendientes (`pending`) y en curso (`active`), y en `terminal` solo las **100 terminadas más recientes**: es contexto de lo que acaba de pasar, no un histórico.
 
 Todo lo demás bajo `/api/v1/*` pide credencial, y la credencial se comprueba antes que el cuerpo: sin ella, una petición mal formada recibe `403`, no un `422` con los nombres de los campos. Esas rutas son: crear y leer tareas, artefactos, ficheros, uso, resúmenes del panel y recursos, incluidos `POST /api/v1/system1/judge` y `GET /api/v1/system1/metrics`. También `/openapi.json`, `/docs` y `/redoc`: el esquema enumera cada ruta, parámetro y modelo del broker. Swagger UI no puede poner la cabecera `X-Admin-Token` por su cuenta, así que abrir `/docs` en un navegador exige haber pasado antes por `/dashboard/login`; desde código, `GET /openapi.json` con la cabecera funciona igual que cualquier otra ruta.
 
@@ -354,7 +354,7 @@ El broker ejecuta **una inferencia a la vez**; `priority` decide quién va despu
 
 `idempotency_key` es tu seguro contra reintentos y contra enviar dos veces lo mismo.
 
-- Mismo `idempotency_key` + **mismo cuerpo** → `200` con la tarea original. No se crea nada nuevo.
+- Mismo `idempotency_key` + **mismo cuerpo** → `200` con la tarea original y **su estado actual** en `status` (puede ser ya `completed`, `failed` o `cancelled`). No se crea nada nuevo. Solo una creación nueva responde `202` con `status: "queued"`.
 - Mismo `idempotency_key` + **cuerpo distinto** → `409 IDEMPOTENCY_CONFLICT`.
 
 La comparación es sobre un hash canónico del cuerpo completo, así que un cambio en cualquier campo cuenta como cuerpo distinto. Usa una clave estable por unidad de trabajo de tu dominio (`"mi-app:factura-42:resumen"`), no un UUID nuevo en cada intento: eso anula la protección.
@@ -853,7 +853,7 @@ GET /api/v1/tasks/{task_id}
 
 **No hagas lógica sobre los estados intermedios concretos**: son etapas técnicas y pueden cambiar. Trata cualquier estado no terminal como "sigue trabajando". Los terminales sí son contrato.
 
-`waiting_for_memory` (contrato 2.7) merece una nota porque **no es un fallo y no requiere que hagas nada**: la máquina no tiene memoria libre ahora mismo, así que la tarea ha cedido el turno conservando su sitio en la cola y volverá sola. Mientras espera, el broker adelanta a las tareas que sí quepan. Sigue sondeando igual que en `queued`. Si quieres explicarlo en tu interfaz, `GET /api/v1/queue` trae en esa tarea qué modelo pedía y quién ocupa la memoria. La espera no caduca: si algo ajeno al broker retiene la memoria para siempre, la tarea seguirá esperando hasta que la canceles con `DELETE /api/v1/tasks/{id}` (§10).
+`waiting_for_memory` (contrato 2.7) merece una nota porque **no es un fallo y no requiere que hagas nada**: la máquina no tiene memoria libre ahora mismo, así que la tarea ha cedido el turno conservando su sitio en la cola y volverá sola. Mientras espera, el broker adelanta a las tareas que sí quepan. Sigue sondeando igual que en `queued`. Si quieres explicarlo en tu interfaz, `GET /api/v1/queue` trae en esa tarea el objeto `memory_wait`: `model` (qué modelo pedía), `holders` (quién ocupa la memoria), `reason` (`model_slots` si el límite es de modelos cargados; `null` si es de memoria), `deferrals` (cuántas veces ha cedido el turno) y `retry_at` (cuándo vuelve a intentarlo). En el resto de tareas `memory_wait` es `null`. No incluye cifras de memoria, y **solo se rellena para el operador** (credencial de administración, o broker sin token): con un token de cliente o sin credencial llega `null`, porque revelaría qué modelos piden las tareas de otros clientes. La espera no caduca: si algo ajeno al broker retiene la memoria para siempre, la tarea seguirá esperando hasta que la canceles con `DELETE /api/v1/tasks/{id}` (§10).
 
 El caso contrario sí es terminal: si el modelo pedido **pesa más que todo el presupuesto de memoria local configurado** (menos el margen de seguridad), la tarea falla al momento con `VRAM_MODEL_TOO_LARGE` en vez de esperar un turno que no llegaría nunca. Ojo con lo que este error no dice: no habla de la memoria libre real ni de otros procesos, solo compara el peso del modelo con el presupuesto.
 
@@ -1225,6 +1225,16 @@ Guíate por el campo `retryable` del error, no por la tabla: es el broker quien 
 ---
 
 ## 12. Qué ha cambiado
+
+### 20 de noviembre de 2026, sin cambio de versión
+
+Correcciones de la auditoría integral; `contract_version` sigue en `"2.12"`. Revisa el segundo y el tercer punto si tu cliente dependía del comportamiento anterior.
+
+- **`GET /api/v1/queue` incluye `memory_wait`** en las tareas `waiting_for_memory` (§8, Estados), solo para el operador. Lo prometía esta guía y no lo hacía.
+- **`terminal` de la cola se limita a las 100 terminadas más recientes.** Antes devolvía todas las tareas terminadas de la historia del broker en cada llamada; para el histórico usa el panel.
+- **Una repetición idempotente devuelve el estado real** de la tarea original (§5.2). Antes respondía siempre `status: "queued"`, aunque la tarea ya hubiera terminado.
+- **Un `content.prompt` formado solo por espacios se rechaza con `422`** (`loc: ["body","content","prompt"]`), igual que uno vacío. Antes se encolaba y llegaba vacío al modelo.
+- El `message` de `CONTRACT_VALIDATION_FAILED` nombra la versión real del contrato (`Broker contract 2.12`); antes decía `v1`. No construyas lógica sobre ese texto: el código es `code`.
 
 ### 15 de noviembre de 2026, sin cambio de versión
 

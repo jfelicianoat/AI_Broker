@@ -818,7 +818,10 @@ def test_dashboard_markdown_uses_authenticated_dashboard_session(tmp_path, monke
             follow_redirects=False,
         )
         assert anonymous.status_code == 303
-        assert anonymous.headers["location"] == "/dashboard/login"
+        # El login recuerda la página pedida (auditoría 2026-11-20, U-09).
+        assert anonymous.headers["location"] == (
+            f"/dashboard/login?next=%2Fdashboard%2Ffiles%2F{file_id}%2Fmarkdown"
+        )
 
         csrf = dashboard_csrf(client)
         login = client.post(

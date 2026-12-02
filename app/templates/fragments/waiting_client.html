@@ -1,0 +1,57 @@
+{# Tareas en `waiting_for_tools`: el agente pidió herramientas del cliente y
+   espera sus resultados (Client_API §9). No es cola: no hay turno que
+   reordenar, por eso va en sección propia y solo admite cancelar. En el
+   Resumen (`compact`) el panel no ocupa sitio mientras esté vacío, pero
+   sigue refrescándose para aparecer en cuanto haya algo que atender. #}
+<div id="waiting-client-panel"
+     class="panel waiting-client-panel"
+     hx-get="/dashboard/fragments/waiting-client{% if compact %}?compact=1{% endif %}"
+     hx-trigger="every 10s"
+     hx-swap="outerHTML"
+     data-refresh-pauseable
+     {% if compact and not waiting.rows %}hidden{% endif %}>
+  <div class="panel-heading">
+    <div>
+      <h2>En espera del cliente</h2>
+      <p>{{ waiting.total }} tarea{{ '' if waiting.total == 1 else 's' }} parada{{ '' if waiting.total == 1 else 's' }} hasta que la app cliente devuelva el resultado de sus herramientas. No ocupan el slot LLM ni turno en la cola.</p>
+    </div>
+    {% if waiting.rows %}<span class="badge badge-degraded">esperando</span>{% endif %}
+  </div>
+  {% if waiting.rows %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Tarea</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Herramientas pedidas</th>
+          <th scope="col">Esperando desde</th>
+          <th scope="col" class="align-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in waiting.rows %}
+          <tr>
+            <td>
+              <a class="task-link" href="/dashboard/tasks/{{ item.task_id }}">{{ item.task_id }}</a>
+              {% if item.origin %}<small>{{ item.origin }}</small>{% endif %}
+            </td>
+            <td>{{ item.client }}</td>
+            <td>{% if item.tools %}{% for name in item.tools %}<code>{{ name }}</code>{% if not loop.last %} {% endif %}{% endfor %}{% else %}N/D{% endif %}</td>
+            <td>{{ item.waiting_since|short_date }}</td>
+            <td class="align-right actions">
+              <button class="link-button danger" type="button"
+                      hx-post="/dashboard/actions/tasks/{{ item.task_id }}/cancel"
+                      hx-confirm="¿Cancelar la tarea {{ item.task_id }}? El cliente recibirá un 409 si después intenta entregar sus herramientas."
+                      data-success="Tarea cancelada">Cancelar</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if waiting.total > waiting.rows|length %}
+      <p class="panel-note">Se muestran las {{ waiting.rows|length }} que más llevan esperando de {{ waiting.total }}.</p>
+    {% endif %}
+  {% else %}
+    <div class="empty-inline">Ninguna tarea espera herramientas del cliente.</div>
+  {% endif %}
+</div>

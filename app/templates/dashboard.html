@@ -5,7 +5,7 @@
 {% block topbar_state %}
   <span class="status-dot status-{{ health.status }}"></span>
   <div>
-    <strong>Servicio {{ 'operativo' if health.status == 'healthy' else health.status }}</strong>
+    <strong>Servicio {{ (health.status|health_label)|lower }}</strong>
     <small>Comprobado a las {{ health.checked_at|short_time }}</small>
   </div>
 {% endblock %}
@@ -27,6 +27,8 @@
   <section class="lanes-section">
     {% include 'fragments/lanes.html' %}
   </section>
+
+  {% with compact = True %}{% include 'fragments/waiting_client.html' %}{% endwith %}
 
   <section class="main-grid">
     {% include 'fragments/active.html' %}

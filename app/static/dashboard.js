@@ -13,7 +13,11 @@
     "#active-panel": "/dashboard/fragments/active",
     "#health-panel": "/dashboard/fragments/health",
     "#resources-panel": "/dashboard/fragments/resources",
-    "#history-panel": "/dashboard/fragments/history"
+    "#history-panel": "/dashboard/fragments/history",
+    "#waiting-client-panel": "/dashboard/fragments/waiting-client",
+    // Sin URL fija: depende de la tarea y la lleva el propio panel en hx-get
+    // (solo mientras la tarea sigue viva, que es cuando se puede cancelar).
+    "#task-detail-panel": null
   };
 
   function toast(message) {
@@ -87,6 +91,40 @@
     // pestaña vieja: recargar la página emite credenciales frescas.
     if (status === 403) return "Sesión del panel caducada: recarga la página (F5) y vuelve a intentarlo.";
     return `Error ${status}`;
+  }
+
+  // Códigos que el servidor devuelve en `detail` para las acciones del panel.
+  // Un "Error 409" a secas no le dice al operador ni qué ha pasado ni qué
+  // hacer; estos textos sí, y casi todos se resuelven mirando el panel ya
+  // refrescado.
+  const ACTION_ERROR_MESSAGES = {
+    TASK_NOT_QUEUED: "La tarea ya no está en cola (ha empezado, terminado o se canceló). El panel se ha refrescado.",
+    QUEUE_CHANGED: "La cola cambió mientras la reordenabas. El panel se ha refrescado: vuelve a intentarlo.",
+    TASK_NOT_FOUND: "Esa tarea ya no existe. El panel se ha refrescado.",
+    FILE_NOT_FOUND: "Ese fichero ya no existe. El panel se ha refrescado.",
+    INVALID_DIRECTION: "Movimiento de cola no válido.",
+    NO_TASKS_SELECTED: "No hay ninguna tarea marcada.",
+    TOO_MANY_TASKS: "Demasiadas tareas en una sola cancelación: usa «Cancelar todas las pendientes».",
+  };
+
+  async function actionErrorMessage(response) {
+    let code = null;
+    let message = null;
+    try {
+      const payload = await response.clone().json();
+      const detail = payload && payload.detail;
+      if (typeof detail === "string") code = detail;
+      else if (detail && typeof detail === "object") {
+        code = detail.code || null;
+        message = detail.message || null;
+      }
+    } catch (_) {
+      // Cuerpo no JSON (HTML de error, vacío): se queda el mensaje por estado.
+    }
+    if (code && ACTION_ERROR_MESSAGES[code]) return ACTION_ERROR_MESSAGES[code];
+    if (message) return message;
+    if (response.status === 403) return httpErrorMessage(403);
+    return code ? `${httpErrorMessage(response.status)}: ${code}` : httpErrorMessage(response.status);
   }
 
   function rememberScroll() {
@@ -426,6 +464,29 @@
     }
   }
 
+  // El probador pinta su resultado (error, tarea encolada o validación) ARRIBA
+  // del formulario, pero los botones están abajo del todo: tras pulsar Encolar
+  // el operador seguía viendo el pie de la página y un aviso genérico
+  // "Probador actualizado" que salía igual cuando NO se había creado nada.
+  // Aquí se anuncia lo que pasó de verdad y se lleva el aviso a la vista.
+  function announceTesterOutcome() {
+    const main = document.querySelector("main.content");
+    if (!main) return;
+    const notice = main.querySelector(".alert.danger, .alert.success")
+      || main.querySelector(".alert.info");
+    if (!notice) {
+      toast("Probador actualizado");
+      return;
+    }
+    const heading = notice.querySelector("strong");
+    const text = heading ? heading.textContent.trim() : "Probador actualizado";
+    toast(text === "Impacto operativo validado" ? "Petición validada: no se ha creado ninguna tarea" : text);
+    if (!notice.hasAttribute("tabindex")) notice.setAttribute("tabindex", "-1");
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    notice.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    notice.focus({ preventScroll: true });
+  }
+
   async function submitProbeForm(form, submitter) {
     if (!submitterProviderId(submitter)) return false;
     const providerId = probeProviderId(form, submitter);
@@ -519,7 +580,15 @@
           "X-CSRF-Token": csrfToken()
         }
       });
-      if (!response.ok) throw new Error(httpErrorMessage(response.status));
+      if (!response.ok) {
+        const error = new Error(silent ? httpErrorMessage(response.status) : await actionErrorMessage(response));
+        // 404/409 en una acción significan que el panel enseñaba un estado
+        // que ya no existe: se repinta para que el operador vea el real.
+        if (!silent && method !== "GET" && (response.status === 404 || response.status === 409)) {
+          await refreshDashboard();
+        }
+        throw error;
+      }
       const targetSelector = element.getAttribute("hx-target");
       // "closest <selector>" como en htmx: el destino es un antepasado del
       // propio elemento, no algo que buscar en todo el documento.
@@ -537,7 +606,7 @@
       }
       if (method !== "GET") {
         await refreshDashboard();
-        toast("Panel actualizado");
+        toast(element.getAttribute("data-success") || "Panel actualizado");
       }
       setConnBanner(null);
       return true;
@@ -1221,7 +1290,11 @@
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         saveTesterForm(form);
-        await submitHtmlForm(form, event.submitter, "main.content", "Probador actualizado");
+        const before = document.querySelector("main.content");
+        await submitHtmlForm(form, event.submitter, "main.content", null);
+        // Si el fragmento no se sustituyó (error de red, CSRF...), el toast de
+        // error de submitHtmlForm ya explica lo ocurrido: no se pisa.
+        if (document.querySelector("main.content") !== before) announceTesterOutcome();
       });
     });
     bindSortableTables(root);
@@ -1329,7 +1402,9 @@
     const strategy = form.querySelector("select[name='strategy']");
     const format = form.querySelector("select[name='output_format']");
     form.querySelectorAll("[data-show-strategy]").forEach((node) => {
-      node.hidden = Boolean(strategy) && node.getAttribute("data-show-strategy") !== strategy.value;
+      // Admite varias estrategias separadas por espacios ("single auto").
+      const shownFor = node.getAttribute("data-show-strategy").split(/\s+/);
+      node.hidden = Boolean(strategy) && !shownFor.includes(strategy.value);
     });
     form.querySelectorAll("[data-show-format]").forEach((node) => {
       node.hidden = Boolean(format) && node.getAttribute("data-show-format") !== format.value;
@@ -1378,13 +1453,21 @@
   }
 
   async function refresh(selector) {
-    const url = refreshMap[selector];
     const target = document.querySelector(selector);
+    // El propio elemento manda: un mismo fragmento puede pintarse en dos
+    // variantes (la sección "en espera del cliente" es compacta en Resumen).
+    const url = (target && target.getAttribute("hx-get")) || refreshMap[selector];
     if (!url || !target) return;
     try {
       const response = await fetch(url, {headers: {"HX-Request": "true"}});
       if (!response.ok) throw new Error(httpErrorMessage(response.status));
-      target.outerHTML = await response.text();
+      // Respeta el hx-swap del panel, como el autorrefresco. `#summary-panel`
+      // es innerHTML (su fragmento no trae el envoltorio): sustituirlo entero
+      // perdía el id y el autorrefresco, y las métricas se congelaban hasta
+      // recargar tras cualquier acción hecha desde el Resumen.
+      const html = await response.text();
+      if ((target.getAttribute("hx-swap") || "outerHTML") === "innerHTML") target.innerHTML = html;
+      else target.outerHTML = html;
       bind(document);
     } catch (error) {
       toast(error.message || "No se pudo actualizar");

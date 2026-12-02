@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Broker — {{ error_title }}{% endblock %}
+
+{% block topbar_state %}
+  <div>
+    <strong>{{ error_title }}</strong>
+    <small>Código {{ status_code }}{% if error_code %} · {{ error_code }}{% endif %}</small>
+  </div>
+{% endblock %}
+
+{% block content %}
+  {# Antes una URL obsoleta (tarea podada, enlace guardado, comparación de una
+     tarea que no es mixture) mostraba el JSON crudo de la API: un callejón sin
+     salida, sin menú ni explicación. #}
+  <section class="panel" role="alert" aria-labelledby="error-heading">
+    <div class="panel-heading">
+      <div>
+        <h2 id="error-heading">{{ error_title }}</h2>
+        <p>{{ error_message }}</p>
+      </div>
+    </div>
+    <div class="panel-actions">
+      {% for link in error_links %}
+        <a class="button{% if not loop.first %} secondary{% endif %}" href="{{ link.href }}">{{ link.label }}</a>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -38,12 +38,12 @@
     <div>
       <span>Pool que anuncia el runtime</span>
       <strong>{{ residency.runtime_pool_bytes|gb if residency.runtime_pool_bytes else 'N/D' }}</strong>
-      <small>{{ 'del log de arranque' if residency.runtime_pool_bytes else 'log no disponible' }}</small>
+      <small>{{ 'del log de arranque' if residency.runtime_pool_bytes else (residency.log_unavailable_reason or 'log no disponible') }}</small>
     </div>
     <div>
       <span>Desalojos ({{ residency.eviction_window_hours }} h)</span>
       <strong>{{ residency.eviction_count if residency.log_available else 'N/D' }}</strong>
-      <small>{{ ('ultimo ' ~ residency.last_eviction_at|short_date) if residency.last_eviction_at else 'ninguno registrado' }}</small>
+      <small>{% if not residency.log_available %}{{ residency.log_unavailable_reason or 'log no disponible' }}{% elif residency.last_eviction_at %}último {{ residency.last_eviction_at|short_date }}{% else %}ninguno registrado{% endif %}</small>
     </div>
   </div>
 

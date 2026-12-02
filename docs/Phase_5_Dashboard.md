@@ -47,6 +47,21 @@ La cancelación en bloque (`POST /dashboard/actions/tasks/cancel`) admite dos al
 
 La selección vive en el cliente, fuera del DOM, y el autorrefresco de 5 s se detiene mientras haya tareas marcadas: reemplazar la tabla a media selección reordena las filas bajo el cursor. El filtro es local a las filas pintadas, así que lo marcado que el filtro esconde se declara en el contador («N seleccionadas (M fuera del filtro)»).
 
+### En espera del cliente (desde 2026-11-20)
+
+Una tarea en `waiting_for_tools` está a mitad del bucle agéntico esperando que la app cliente devuelva sus herramientas (Client_API §9). No es cola: el despachador no puede reclamarla, así que no entra en `PENDING_QUEUE_STATUSES` ni se puede reordenar. Hasta esta fecha no aparecía en ninguna pantalla y no había forma de cancelarla desde el panel.
+
+- **Tareas** muestra siempre la sección «En espera del cliente»: tarea, cliente (`operador` o el token de cliente), herramientas pedidas, desde cuándo espera y **Cancelar**. Fuente: `tasks` en `waiting_for_tools` y `result.pending_tool_calls`.
+- **Resumen** pinta la misma sección solo cuando hay alguna; vacía queda oculta pero sigue refrescándose cada 10 s.
+- El **detalle de cualquier tarea viva** tiene botón «Cancelar tarea». Si el cliente entrega después sus herramientas, recibe `409`.
+
+### Respuesta a las acciones y URLs obsoletas (desde 2026-11-20)
+
+- Las acciones de cola y cancelación anuncian lo que hicieron («Tarea movida al principio de la cola», «Tarea cancelada»). Si fallan, el aviso traduce el código del servidor (`TASK_NOT_QUEUED`, `QUEUE_CHANGED`, `FILE_IN_USE`…) a qué ha pasado y cómo seguir, y ante un `404`/`409` el panel se repinta para enseñar el estado real.
+- Reordenar sobre una cola que cambió entre la lectura y la escritura responde `409 QUEUE_CHANGED`; antes era un `500`.
+- Navegar a una página del panel que ya no existe (tarea podada, enlace de otra instalación, comparación de una tarea que no es mixture) pinta una página del panel con la explicación y enlaces de salida. La API y los fragmentos siguen respondiendo JSON.
+- El acceso recuerda la página pedida (`/dashboard/login?next=…`, solo rutas de página del panel: cualquier otro destino vuelve al Resumen) y explica en la propia página el token incorrecto, el bloqueo por intentos y el fallo del llavero.
+
 ## Pantalla 2 — Probador de prompts
 
 La entrada `Prompt` y la entrada `JSON` terminan en `content.prompt`. En modo JSON se valida únicamente la sintaxis y se conserva el texto exacto. El formato de entrada y `output.format` son controles independientes.
@@ -54,6 +69,10 @@ La entrada `Prompt` y la entrada `JSON` terminan en `content.prompt`. En modo JS
 ### Modelo único
 
 La selección exacta está implementada mediante la referencia opcional `target_model`, que contiene `provider`, `deployment` y `model`. Con fallback desactivado, el router comprueba la coincidencia completa y falla si no está disponible. `preferred_model` se mantiene por compatibilidad, pero no identifica deployment ni proveedor.
+
+### Automática
+
+`execution.strategy = auto` sin modelo: elige el broker. Ver `docs/Prompt_Tester.md`. Tras encolar o validar, el aviso dice qué ocurrió («Tarea encolada», el error de validación…) y la página se desplaza hasta él, porque el resultado se pinta encima del formulario y los botones están debajo.
 
 ### Mixture manual
 

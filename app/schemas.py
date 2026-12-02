@@ -1202,6 +1202,41 @@ class QueueItem(StrictBaseModel):
     queue_position: int | None
     created_at: datetime
     updated_at: datetime
+    # Solo en `waiting_for_memory`: qué modelo pedía y quién ocupa la memoria,
+    # que es lo que Client_API promete para explicar la espera. Sin bytes ni
+    # presupuesto: esta ruta es pública y no debe inventariar el hardware.
+    memory_wait: QueueMemoryWait | None = None
+
+
+class QueueMemoryWait(StrictBaseModel):
+    model: str | None = None
+    holders: list[str] = Field(default_factory=list)
+    reason: str | None = None
+    deferrals: int | None = None
+    retry_at: datetime | None = None
+
+
+def queue_memory_wait(block: dict[str, Any] | None) -> QueueMemoryWait | None:
+    """Recorta el bloqueo guardado por el aplazamiento a lo publicable."""
+    if not isinstance(block, dict):
+        return None
+    holders = block.get("holders")
+    retry_at = block.get("retry_at")
+    try:
+        parsed_retry = datetime.fromisoformat(retry_at) if isinstance(retry_at, str) else None
+    except ValueError:
+        parsed_retry = None
+    deferrals = block.get("deferrals")
+    return QueueMemoryWait(
+        model=str(block["model"]) if block.get("model") else None,
+        holders=[str(item) for item in holders] if isinstance(holders, list) else [],
+        reason=str(block["reason"]) if block.get("reason") else None,
+        deferrals=deferrals if isinstance(deferrals, int) else None,
+        retry_at=parsed_retry,
+    )
+
+
+QueueItem.model_rebuild()
 
 
 class QueueResponse(StrictBaseModel):
@@ -1287,6 +1322,11 @@ class EmbeddingLaneCapability(StrictBaseModel):
 
 
 class BrokerCapabilitiesResponse(StrictBaseModel):
+    # Extensión capability-tasks (P108): aditiva y apagada por defecto.
+    capability_tasks: bool = False
+    # Mapa capability_contracts ID -> {version, schemas, hash} (contrato 10);
+    # None cuando la extensión está apagada.
+    capability_contracts: dict[str, dict[str, Any]] | None = None
     system1_judgments: bool = False
     system1_semantic_routing: bool = False
     # The judge accepts `target` and reports raw scores per attempt.
@@ -1664,6 +1704,9 @@ class ResidencyReport(StrictBaseModel):
     eviction_window_hours: int = 48
     last_eviction_at: datetime | None = None
     log_available: bool = False
+    # Por qué no hay log, cuando no lo hay. "No disponible" a secas no distingue
+    # "este PC no tiene Ollama" de "Ollama no es proveedor de este broker".
+    log_unavailable_reason: str | None = None
     findings: list[ResidencyFinding] = Field(default_factory=list)
 
 

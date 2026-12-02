@@ -312,7 +312,7 @@ def _config_review_items(current: BrokerConfig, updated: BrokerConfig) -> list[d
             ("probe_max_output_tokens", "tokens probe"),
             ("probe_delay_seconds", "pausa probe"),
             ("probe_max_models", "máx. modelos por análisis"),
-            ("sync_models", "sincronizar catalogo"),
+            ("sync_models", "sincronizar catálogo"),
             ("probe_skip_compatible", "omitir operativos"),
             ("probe_skip_checked", "omitir analizados"),
             ("probe_features", "sondear capacidades"),
@@ -821,7 +821,7 @@ def _parse_custom_providers(current: BrokerConfig, form: dict[str, str]) -> list
         )
         if enabled and not sync_models and not models:
             raise PromptTesterError(
-                f"Proveedor custom {provider_id}: anade al menos un modelo o activa sincronizar catalogo."
+                f"Proveedor custom {provider_id}: añade al menos un modelo o activa «sincronizar catálogo»."
             )
         providers.append({
             "id": provider_id,
@@ -892,7 +892,7 @@ def _parse_custom_provider_models(
             ))
         except (ValueError, ValidationError) as error:
             raise PromptTesterError(
-                f"Proveedor custom {provider_id}: modelo invalido en linea {line_number}. "
+                f"Proveedor custom {provider_id}: modelo inválido en la línea {line_number}. "
                 "Usa nombre|contexto|coste_input_millon|coste_output_millon."
             ) from error
     return models
@@ -996,14 +996,14 @@ def _build_prompt_tester_request(
 ) -> TaskCreateRequest:
     prompt = form.get("prompt", "")
     if not prompt.strip():
-        raise PromptTesterError("El prompt no puede estar vacio.")
+        raise PromptTesterError("El prompt no puede estar vacío.")
     input_mode = form.get("input_mode", "prompt")
     if input_mode == "json":
         try:
             json.loads(prompt)
         except json.JSONDecodeError as error:
             raise PromptTesterError(
-                f"JSON de entrada invalido: linea {error.lineno}, columna {error.colno}."
+                f"JSON de entrada inválido: línea {error.lineno}, columna {error.colno}."
             ) from error
     elif input_mode != "prompt":
         raise PromptTesterError("Modo de entrada no soportado.")
@@ -1024,7 +1024,7 @@ def _build_prompt_tester_request(
             output["json_schema"] = json.loads(json_schema_text)
         except json.JSONDecodeError as error:
             raise PromptTesterError(
-                f"JSON Schema invalido: linea {error.lineno}, columna {error.colno}."
+                f"JSON Schema inválido: línea {error.lineno}, columna {error.colno}."
             ) from error
 
     strategy = form.get("strategy", "single")
@@ -1131,6 +1131,20 @@ def _build_prompt_tester_request(
             "fallback_allowed": fallback_allowed,
             "cloud_allowed": cloud_allowed,
             "allowed_providers": [target.provider],
+            "max_cost_usd": _optional_float(form, "max_cost_usd"),
+        }
+    elif strategy == "auto":
+        # El broker elige: sin modelo, sin lista de proveedores y sin preset.
+        # La frontera de datos sale solo de la clasificación, como en el API;
+        # el contrato acota por su cuenta las skills por defecto si es local.
+        execution = {
+            "strategy": "auto",
+            "timeout_seconds": _int_field(form, "timeout_seconds", default_timeout_seconds),
+            "long_context": "map_reduce" if _checked(form, "long_context_map_reduce") else "fail",
+        }
+        model_requirements = {
+            "fallback_allowed": fallback_allowed,
+            "cloud_allowed": cloud_allowed,
             "max_cost_usd": _optional_float(form, "max_cost_usd"),
         }
     else:
@@ -1310,7 +1324,7 @@ def _parse_proposers(form: dict[str, str]) -> list[ModelReference]:
 
 def _parse_model_reference(raw: str) -> ModelReference:
     if not raw:
-        raise PromptTesterError("Selecciona un modelo del catalogo.")
+        raise PromptTesterError("Selecciona un modelo del catálogo.")
     try:
         payload = json.loads(raw)
         return ModelReference(
@@ -1319,7 +1333,7 @@ def _parse_model_reference(raw: str) -> ModelReference:
             model=payload["model"],
         )
     except (KeyError, TypeError, json.JSONDecodeError, ValidationError) as error:
-        raise PromptTesterError("Referencia de modelo invalida.") from error
+        raise PromptTesterError("Referencia de modelo inválida.") from error
 
 
 def _ensure_cloud_allowed(models: list[ModelReference], cloud_allowed: bool) -> None:

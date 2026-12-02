@@ -39,6 +39,7 @@ from app.schemas import (
     invocation_role,
     invocation_status,
     is_local_deployment,
+    queue_memory_wait,
 )
 
 # Estados en los que una tarea ocupa el workflow activo. Fuente única: la usan
@@ -66,6 +67,10 @@ ACTIVE_INFERENCE_STATUSES = tuple(
 # verdad: el reclamo respeta `not_before`, así que solo cambia su sitio para
 # cuando le toque.
 PENDING_QUEUE_STATUSES = ("queued", "waiting_for_memory", "waiting_for_dependencies")
+TERMINAL_QUEUE_STATUSES = ("completed", "failed", "cancelled")
+# Cuántas terminadas acompañan a la cola viva. Es contexto ("qué acaba de
+# pasar"), no histórico: el histórico paginado está en /api/v1/dashboard/tasks.
+QUEUE_TERMINAL_LIMIT = 100
 
 
 def _make_room_in_queue(
@@ -1243,45 +1248,45 @@ class TaskRepository:
             )
         return artifact_id
 
-    def list_queue(self) -> QueueResponse:
-        rows = self.db.query_all(
-            """
-            SELECT * FROM tasks
-            ORDER BY
-              CASE
-                WHEN status IN ('queued','waiting_for_memory','waiting_for_dependencies') THEN 0
-                WHEN status IN ('routing','planning','resource_planning','chunking','generating','proposing','evaluating','debating','synthesizing','verifying') THEN 1
-                ELSE 2
-              END,
-              queue_position ASC,
-              updated_at DESC
-            """
+    def list_queue(self, *, terminal_limit: int = QUEUE_TERMINAL_LIMIT) -> QueueResponse:
+        """Cola viva completa y solo las últimas tareas terminadas.
+
+        Hasta 2026-11-20 esto era un `SELECT * FROM tasks` sin filtro: cada
+        llamada a `GET /api/v1/queue` —ruta pública, sin credencial— leía la
+        tabla entera con prompts y resultados. En la BD real del autor eran
+        21.748 tareas y ~784 MB por petición, para devolver ids y estados. Ahora
+        pendientes y en curso salen completas (son la cola) y las terminadas se
+        recortan a las `terminal_limit` más recientes, leyendo solo las columnas
+        que el contrato devuelve.
+        """
+        columns = (
+            "id, kind, status, request_id, priority, queue_position, created_at, updated_at, "
+            "memory_block_json"
+        )
+        # `waiting_for_tools` queda fuera a propósito, como siempre: la tarea
+        # espera al cliente, no a la máquina (Client_API §9).
+        live = (*PENDING_QUEUE_STATUSES, *ACTIVE_TASK_STATUSES)
+        marks = ",".join("?" for _ in live)
+        live_rows = self.db.query_all(
+            f"SELECT {columns} FROM tasks WHERE status IN ({marks}) "
+            "ORDER BY queue_position ASC, updated_at DESC",
+            live,
+        )
+        terminal_marks = ",".join("?" for _ in TERMINAL_QUEUE_STATUSES)
+        terminal_rows = self.db.query_all(
+            f"SELECT {columns} FROM tasks WHERE status IN ({terminal_marks}) "
+            "ORDER BY updated_at DESC LIMIT ?",
+            (*TERMINAL_QUEUE_STATUSES, max(0, terminal_limit)),
         )
         pending: list[QueueItem] = []
         active: list[QueueItem] = []
-        terminal: list[QueueItem] = []
-        active_statuses = {
-            TaskStatus.routing,
-            TaskStatus.planning,
-            TaskStatus.resource_planning,
-            TaskStatus.chunking,
-            TaskStatus.generating,
-            TaskStatus.proposing,
-            TaskStatus.evaluating,
-            TaskStatus.debating,
-            TaskStatus.synthesizing,
-            TaskStatus.verifying,
-            TaskStatus.converting,
-        }
-        terminal_statuses = {TaskStatus.completed, TaskStatus.failed, TaskStatus.cancelled}
-        for row in rows:
+        for row in live_rows:
             item = self._row_to_queue_item(row)
             if item.status.value in PENDING_QUEUE_STATUSES:
                 pending.append(item)
-            elif item.status in active_statuses:
+            else:
                 active.append(item)
-            elif item.status in terminal_statuses:
-                terminal.append(item)
+        terminal = [self._row_to_queue_item(row) for row in terminal_rows]
         return QueueResponse(pending=pending, active=active, terminal=terminal)
 
     def request_cancel(self, task_id: str) -> TaskStateResponse:
@@ -2100,7 +2105,12 @@ class TaskRepository:
         )
 
     def _row_to_queue_item(self, row: Any) -> QueueItem:
+        keys = row.keys()
+        memory_wait = None
+        if row["status"] == TaskStatus.waiting_for_memory.value and "memory_block_json" in keys:
+            memory_wait = queue_memory_wait(loads_json(row["memory_block_json"], None))
         return QueueItem(
+            memory_wait=memory_wait,
             task_id=row["id"],
             kind=TaskKind(row["kind"] if "kind" in row.keys() else TaskKind.inference.value),
             status=TaskStatus(row["status"]),

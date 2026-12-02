@@ -282,8 +282,23 @@ auto-refresco cada 5 s (fragmento HTMX `/dashboard/fragments/files`) que
 muestra tipo/motor/tamaño/tokens estimados/estado, enlace "Ver Markdown" para
 los `ready` **que tengan Markdown**, enlace "Ver imagen" para las imágenes
 (`/dashboard/files/{id}/original`: sin Markdown que enseñar, su fila no ofrecía
-nada que mirar) y botón "Borrar" (elimina fila y directorio; avisa de que las
-tareas encoladas que lo referencien fallarán).
+nada que mirar) y botón "Borrar" (elimina fila y directorio).
+
+Desde 2026-11-20 el borrado se niega, con `409` y un mensaje que dice cómo
+seguir, en tres casos: el fichero se está convirtiendo (`FILE_CONVERTING`),
+es adjunto de una tarea de inferencia aún viva (`FILE_IN_USE`, con los ids:
+antes se borraba igual y la tarea fallaba después sin aviso) o el sistema
+operativo no deja borrarlo del disco (`FILE_LOCKED`; antes el error se tragaba,
+la fila desaparecía del panel y el original —quizá confidencial— seguía en
+disco). Si la conversión aún no había empezado, su tarea del carril de
+ingesta se cancela con el fichero, en vez de "completarse" sobre nada.
+
+El proceso hijo de conversión se lanza en el **mismo directorio de trabajo
+que el broker**, con la raíz del proyecto en `PYTHONPATH`: las rutas de
+`ingestion.storage_dir` y las guardadas en `ingested_files` son relativas a
+ese directorio. Antes se lanzaba en la raíz del proyecto y, con el broker
+arrancado desde otra carpeta, toda conversión fallaba con
+`No such file or directory`.
 
 El formulario tiene dos controles de política, y conviene no confundirlos
 porque suenan parecido y gobiernan cosas distintas:

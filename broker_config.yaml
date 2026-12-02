@@ -39,6 +39,9 @@ processing:
     enabled: true
     max_parallel: 1
     batch_max: 64
+  cloud_lane:
+    enabled: true
+    max_parallel: 4
 prompt_compression:
   enabled: true
   level: aggressive
@@ -194,16 +197,7 @@ task_affinity:
   - '*detector*'
   - '*calibration*'
   exclude_by_task_type:
-    prose:
-    - '*-coder*'
-    - '*_coder*'
-    - '*starcoder*'
-    - '*codestral*'
-    - '*codegemma*'
-    - '*codellama*'
-    - '*-code-*'
-    - '*-code'
-    - '*-code:*'
+    code: []
     long_context:
     - '*-coder*'
     - '*_coder*'
@@ -214,7 +208,16 @@ task_affinity:
     - '*-code-*'
     - '*-code'
     - '*-code:*'
-    code: []
+    prose:
+    - '*-coder*'
+    - '*_coder*'
+    - '*starcoder*'
+    - '*codestral*'
+    - '*codegemma*'
+    - '*codellama*'
+    - '*-code-*'
+    - '*-code'
+    - '*-code:*'
 strategy_router:
   enabled: true
   heuristic_classifier: true
@@ -283,8 +286,8 @@ providers:
     sync_exclude: []
     catalog_cache_seconds: 5.0
     default_context_window: 32768
-    jit_context_window: 32768
-    lmstudio_loaded_context: true
+    jit_context_window: null
+    lmstudio_loaded_context: false
     probe_max_output_tokens: 8
     probe_delay_seconds: 0.0
     probe_max_models: 20
@@ -3455,6 +3458,179 @@ providers:
       compatibility_error: null
       features: {}
       features_checked_at: null
+    - name: ollama/lfm3-vl:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: error
+      compatibility_checked_at: '2026-11-21T15:42:48.249855+00:00'
+      compatibility_error: 'HTTP 400 en http://127.0.0.1:8888/v1/chat/completions:
+        {"error":{"message":"No model loaded. Call POST /inference/load first. Or
+        enable Model auto-switch (Settings > API) to load a requested model automatically.","type":"invalid_request_error","param":null,"code":null}}'
+      features: {}
+      features_checked_at: null
+    - name: ollama/lfm3-omni:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: error
+      compatibility_checked_at: '2026-11-21T15:42:51.826122+00:00'
+      compatibility_error: 'HTTP 400 en http://127.0.0.1:8888/v1/chat/completions:
+        {"error":{"message":"No model loaded. Call POST /inference/load first. Or
+        enable Model auto-switch (Settings > API) to load a requested model automatically.","type":"invalid_request_error","param":null,"code":null}}'
+      features: {}
+      features_checked_at: null
+    - name: ollama/lfm3-audio:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: error
+      compatibility_checked_at: '2026-11-21T15:42:55.236832+00:00'
+      compatibility_error: 'HTTP 400 en http://127.0.0.1:8888/v1/chat/completions:
+        {"error":{"message":"No model loaded. Call POST /inference/load first. Or
+        enable Model auto-switch (Settings > API) to load a requested model automatically.","type":"invalid_request_error","param":null,"code":null}}'
+      features: {}
+      features_checked_at: null
+    - name: ollama/lfm3:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: error
+      compatibility_checked_at: '2026-11-21T15:43:00.592724+00:00'
+      compatibility_error: 'HTTP 400 en http://127.0.0.1:8888/v1/chat/completions:
+        {"error":{"message":"No model loaded. Call POST /inference/load first. Or
+        enable Model auto-switch (Settings > API) to load a requested model automatically.","type":"invalid_request_error","param":null,"code":null}}'
+      features: {}
+      features_checked_at: null
+    - name: ollama/nemotron-3.5-bolt:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/bge-m3:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/bge-large:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/granite-embedding:30m
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/qwen3-embedding:8b
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/embeddinggemma-2:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/pplx-decider:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpustack/bge-m3-GGUF
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - embedding
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/clef-flash:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/clef:latest
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ollama/tev1:4b
+      context_window: 128000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
   - id: FreeLLMapi
     enabled: true
     adapter: openai_compatible
@@ -6269,6 +6445,3885 @@ providers:
       compatibility_error: 'HTTP 400 en http://127.0.0.1:31415/v1/embeddings: {"error":{"message":"embedding
         error: Unknown embedding model ''angelic-eclipse-12b''. Use ''auto'', a family
         name, or a provider model id.","type":"invalid_request_error"}}'
+      features: {}
+      features_checked_at: null
+    - name: glm-5.3-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: agnes-3.0-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: flint-v1.0
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-oss20b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-m3.1-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistralaimistral-large-4-1t-a52b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3.5-bolt-e4b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3.5-super-vl
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: step-5-preview
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: lfm3-1.7b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: incompatible
+      compatibility_checked_at: '2026-11-21T15:43:04.423871+00:00'
+      compatibility_error: 'HTTP 404 en http://192.168.1.49:31415/v1/chat/completions:
+        {"error":{"message":"Every routed provider reports the model as not found
+        or removed upstream (1 attempt(s)). The catalog entry looks stale; pick another
+        model or call /v1/models for the available list. Attempt trail: openrouter/liquid/lfm-3-1.7b:free
+        key1: model_not_found. Last error: OpenRouter API error 404: 0 endpoints out
+        of 1 requested are available matching your guardrail restrictions and data
+        policy. We removed them for the following reasons (an endpoint may have matched
+        multiple reasons): Free model training v...","type":"invalid_request_error","code":"model_not_found"},"execution_id":"31c00e6e-5e32-4b14-89e3-72e0dfa09be5"}'
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.2-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: logfare-auto
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3-nano-omni-30b-a3b-reasoning
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: north-small-translate
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: baidu-ernie-5.5-flash-preview
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: particle-1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: riva-translate-4b-instruct-v2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-r7b-arabic
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-nemoguard-8b-content-safety
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-nemoguard-8b-topic-control
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-nemotron-safety-guard-8b-v3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-parse-2.0
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - document
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-3-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-oss120b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5.3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-3.8-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-flash-next
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5.6-luna
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen-3.8-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nex-n2.5-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: alibaba-qwen3.8-omni-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-31b-aura-large-v1.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glyph-cluster
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: google-gemma-2-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: google-gemma-3-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-animus-v14.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-artemis-31b-v1.2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-claude-opus-distill-v2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-cognitive-unshackled
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-gutenberg
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-isometry-rp
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-meromero-v2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-novelist
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-pantheon-reasoning-1.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-solar-dawn
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-sprinkle-vanilla
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-styletune
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-versipellis
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.5-27b-anko
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.5-27b-blossom-v6.4-derestricted
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.5-27b-bluestar-v3-derestricted
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b-grug-27b-v2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b-heimdallr
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b-qwopus3.8-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b-serenity
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: kimi-k3-nvidia-direct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.1-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: meta-muse-spark-1.3-contributor
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mimo-v2.6-flash-mopd
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-minimax-m2.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-large-4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-devstral-2512
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-mistral-large-3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-mistral-medium-3.5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-mistral-small-3.1-24b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-mistral-small-4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: muse-spark-1.2-contributor
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: openai-gpt-oss-20b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: openai-gpt-6-luna
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: orenguteng-llama-3.1-8b-lexi-v2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: oumiai-halloumi-8b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: phonellm-mini-alpha-2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-27b-omnimerge-v6
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-27b-swift
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: tencent-hy4-preview
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: xiaomi-mimo-v2.6-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: zhipuai-glm-4.5-air
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: laguna-s-2.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.0-flash-vl
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v4-flash-thinking
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5.4-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-flash-lite
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nex-n2.5-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5.4-nano
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.0-flash-sante
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sensenova-6.8-flash-lite
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-haiku-4.5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-3.1-flash-lite-preview
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: laguna-xs-2.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-medium-3.5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen-3.5-9b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: olala-v1.0-mini-7a1b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-4.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5-nano
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3-super-120b-a12b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: auto-route
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-coder
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: longcat-flash-chat
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-small-4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-4.1-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: devstral-2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-large-3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-code-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3-nano-omni
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: lfm-2.5-2.6b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: r1-distill-qwen-32b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ch.at
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-4o
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: rnj-1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: unmoderated-gpt
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-30b-a3b-instruct-2507
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-e4b-uncensored-hauhaucs-aggressive-q4-k-m
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-4o-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: groq-compound-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: hermes-3-llama-3.1-405b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen2.5-32b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3-2-3b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3-2-3b-instruct-q4-k-m
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-instant
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-3-14b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-14b-2512
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-14b-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen2.5-7b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-4b-nymphaea-rp-i1-q4-k-s
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-3-1b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: hunyuan-a13b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.2-1b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3-2-1b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-3-3b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-3b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-8b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-3b-2512
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-3b-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-8b-2512
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ministral-8b-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: codestral-2508
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: codestral-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: hermes-4-14b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: impish-llama-4b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-code-fim
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-code-fim-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-tiny-2407
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-tiny-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: open-mistral-nemo-2407
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: open-mistral-nemo
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: devstral-small-2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-4-hydrogen
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-chimerax
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-darksoul
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-luminous
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-meromero
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-moonlight
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-26b-a4b-it-musica
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mythomax-l2-13b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ctx65536-magidonia-24b-heretic
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: behemoth-x-123b-v2-1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-2-9b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: thedrummer-behemoth-128b-v3-q4-k-m
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: voxtral-small
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - transcription
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: voxtral-small-2507
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - transcription
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: voxtral-small-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - transcription
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: forgotten-safeword-22b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: impish-bloodmoon-12b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: l3-8b-stheno-v3-2-q5-k-m
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llava-1.5-7b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mn-violet-lotus-12b-q8-0
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: thea-rp-3b-25r
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: cydonia-24b-v4zg-q4km
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: debug-vesper-26b-a4b-nocturne.i1-q4kmhb16
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: g4-meromero-26b-a4b-it-uncensored-heretic
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-3-4b-it-q4km
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-e4b-it
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3-lumimaid-8b-v0.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.2-3b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: orion-26b-a4b-v1.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-0.6b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-1.7b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sao10kl3-8b-stheno-v3.2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: thedrummerbehemoth-128b-v3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-e2b-queen-q4km
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: rocinante-xl-16b-v1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v4.1-flash-1017
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: hauhaucsqwen3.5-9b-uncensored-hauhaucs-aggressive
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-equinox
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-gemma-4-31b-fable-5-agent-distill
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: huggingface-qwen3.8-27b-kiwen1.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-minimax-m2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-mistral-medium-3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron3-nano-30b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron3-omni-30b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: phi-3.5-mini-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-vl-30b-a3b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.5-9b-uncensored-hauhaucs-aggressive
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.6-35b-a3b-uncensored-hauhaucs-aggressive
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-fable-5.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-6-astra
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-opus-5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: muse-spark-1.3-contributor
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5.6-sol
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-max
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-4.6
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-opus-4.8
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-5.6-terra
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-opus-4.7
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: muse-spark-1.2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v4.1-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-sonnet-5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-omni-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: agnes-3-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: agnes-2.5-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v4-flash-vision-exp
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5.2-venice
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-opus-4.6
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-sonnet-4.6
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-opus-4.5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.1-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.1-turbo
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-evolving
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: opus-5-max
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.7-max
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: inclusionai-ling-3.1-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: nemotron-3-nano30b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.6-max-preview
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: reflection-beam
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: xing4.0-29b-a4b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.0-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5-venice
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: agnes-2.5-pro-alpha
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.6-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5.1-fp8
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-5.1-venice
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mimo-v2.6-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-3-flash-preview-thinking
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: hy3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.0-code
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.0-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mimo-v2.6-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.7-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-reasoner
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v4-flash-venice
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-1.8
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.0-lite
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: ling-3.0-flash-fin
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-m2.5-highspeed
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-m2.7-highspeed
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-v3.2-venice
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: claude-sonnet-4.5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: minimax-m2.1-highspeed
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: big-pickle
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-4.1-fast-reasoning
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: muse-glimmer
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: o3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.5-omni-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: deepseek-chat
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-31b-it-nvfp4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.5-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-4-fast-reasoning
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen-3.6-35b-a3b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sensenova-6.7-flash-lite
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-2.0-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-code
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: o4-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-1.6
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-3.1-flash-lite-thinking
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: synth-2.5-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-max
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: granite-4.2-30b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.5-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-12b-it
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glm-4.7-flash-heretic
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-code-fast-1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-medium
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-medium-3-5
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-medium-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: osaii-swarm
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: apodex-1.1-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-a-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-a-plus-05-2026-bf16
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-a-plus-05-2026-fp8
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-a-plus-05-2026-w4a4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemini-2.5-flash-thinking
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: openai-fast
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: orcarouter
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: osaii-smart-router
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: atria-dawn
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-1.6-vision
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: o3-mini
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.5-omni-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: granite-4.2-8b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-4-fast-non-reasoning
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-4.1-fast-non-reasoning
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: grok-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-small-2603
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-small-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-coder-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: synth-2.5-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: floret
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: polli
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen-plus-2025-07-28
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-vl-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sonar-deep-research
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: doubao-seed-1.6-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: granite-4.2-3b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-large-2512
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-large-latest
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-medium-2508
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-nemotron
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-vibe-cli
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-vibe-cli-fast
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-vibe-cli-with-tools
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gpt-4.1-nano
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: jimmy
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: osaii-fast-router
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3-omni-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sonar-reasoning-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-a-vision-07-2025
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-70b-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-70b-instruct-fp8-fast
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.1-8b-instruct-fp8-fast
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llm7-fast-router
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: schizogpt
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sonar-pro
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3.2-11b-vision-instruct
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: llama-3-stheno-8b-v3.2-iq3
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: sonar
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-r-plus
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-7b-instruct-v0.2
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: riva-translate-4b-instruct-v1.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: spark-lite
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: c4ai-aya-expanse-32b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: c4ai-aya-vision-32b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: command-r-7b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: devious-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: glistening-gem-31b-v2.0
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: laborratse-de-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: laborratse-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: mistral-7b-instruct-v0.1
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: reka-flash
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: revenant-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: venice-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: venice-uncensored-role-play
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-7b-it
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: rocinante-x-12b
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: gemma-4-e4b-uncensored
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
+      features: {}
+      features_checked_at: null
+    - name: qwen3.8-flash-next-uncensored-nvfp4
+      context_window: 512000
+      input_cost_per_million: 0.0
+      output_cost_per_million: 0.0
+      capabilities:
+      - completion
+      compatibility: unknown
+      compatibility_checked_at: null
+      compatibility_error: null
       features: {}
       features_checked_at: null
 larm:

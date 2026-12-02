@@ -43,6 +43,7 @@ from app.ingestion.detection import (
 from app.ingestion.vision import VisionTarget, select_vision_target
 from app.providers.base import ModelOutput, estimate_tokens_upper_bound
 from app.schemas import (
+    TERMINAL_STATUSES,
     DataClassification,
     FilePrivacyPolicy,
     InlineImage,
@@ -57,9 +58,25 @@ from app.task_classifier import classify_ocr_intent
 
 logger = logging.getLogger("ai_broker.ingestion")
 
-# Raíz desde la que se lanza el proceso hijo de conversión: el directorio que
-# contiene el paquete `app`, para que `-m app.ingestion.worker` lo encuentre.
+# Directorio que contiene el paquete `app`: va en el PYTHONPATH del proceso
+# hijo de conversión para que `-m app.ingestion.worker` lo encuentre.
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _worker_environment() -> dict[str, str]:
+    """Entorno del hijo: el del broker con el proyecto delante en PYTHONPATH.
+
+    El hijo se lanza en el MISMO directorio de trabajo que el broker, porque
+    las rutas de `ingestion.storage_dir` (y las que ya están guardadas en
+    `ingested_files`) son relativas a ese directorio. Hasta 2026-11-20 se
+    lanzaba con `cwd` en la raíz del proyecto: con el broker arrancado desde
+    otro sitio (servicio de Windows, `--config` en otra carpeta, la máquina de
+    un tribunal) el hijo no encontraba el fichero recién subido y toda
+    conversión fallaba con `No such file or directory`."""
+    env = dict(os.environ)
+    existing = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = str(_PROJECT_ROOT) + (os.pathsep + existing if existing else "")
+    return env
 
 
 # Rol y tipo de tarea con los que se registran las descripciones de figuras.
@@ -192,6 +209,21 @@ class AttachmentError(ValueError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+# Sufijo de un directorio de fichero ya retirado y pendiente de borrar del disco.
+_DELETING_SUFFIX = ".deleting-"
+
+
+class FileBusy(ValueError):
+    """El fichero no puede borrarse ahora: se convierte, una tarea viva lo usa o
+    el sistema operativo lo tiene bloqueado. El mensaje dice cómo seguir."""
+
+    def __init__(self, code: str, message: str, *, task_ids: list[str] | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.task_ids = task_ids or []
 
 
 @dataclass(frozen=True)
@@ -615,21 +647,102 @@ class IngestionService:
         )
         return [_record_from_row(row) for row in rows]
 
-    def delete_file(self, file_id: str) -> None:
-        """Borra fila y directorio. Si hay una conversión en curso, su UPDATE
-        final no afectará a ninguna fila (inofensivo)."""
+    def live_task_references(self, file_id: str) -> list[str]:
+        """Tareas de inferencia aún vivas que llevan este fichero como adjunto.
+
+        El LIKE solo preselecciona (barato, sobre la cola viva); la decisión la
+        toma `attachment_file_id`, el mismo criterio con el que el broker
+        resuelve el adjunto al ejecutar."""
+        terminal = tuple(status.value for status in TERMINAL_STATUSES)
+        marks = ",".join("?" for _ in terminal)
+        rows = self.db.query_all(
+            f"SELECT id, request_json FROM tasks WHERE kind = 'inference' "
+            f"AND status NOT IN ({marks}) AND request_json LIKE ?",
+            (*terminal, f"%{file_id}%"),
+        )
+        referencing: list[str] = []
+        for row in rows:
+            try:
+                request = TaskCreateRequest.model_validate_json(row["request_json"])
+            except ValueError:
+                continue
+            if any(attachment_file_id(item) == file_id for item in request.content.attachments):
+                referencing.append(str(row["id"]))
+        return referencing
+
+    def delete_file(self, file_id: str, repository: Any | None = None) -> None:
+        """Borra fila y directorio, o explica por qué no.
+
+        Hasta 2026-11-20 el error de `rmtree` se tragaba: en Windows, con el
+        fichero abierto por la conversión, la fila desaparecía del panel y el
+        documento original —quizá confidencial— seguía en disco sin que nadie
+        lo supiera. Y borrar un adjunto de una tarea encolada la hacía fallar
+        después, sin aviso. Ahora se rechaza con `FileBusy` en esos casos, y
+        una conversión que aún no ha empezado se cancela junto al fichero."""
         record = self.get(file_id)
         if record is None:
             raise KeyError(file_id)
+        if record.status == CONVERTING:
+            raise FileBusy(
+                "FILE_CONVERTING",
+                f"{record.filename} se está convirtiendo ahora mismo: espera a que termine para borrarlo.",
+            )
+        referencing = self.live_task_references(file_id)
+        if referencing:
+            shown = ", ".join(referencing[:3]) + ("…" if len(referencing) > 3 else "")
+            raise FileBusy(
+                "FILE_IN_USE",
+                f"{record.filename} es adjunto de {len(referencing)} tarea(s) sin terminar ({shown}). "
+                "Cancélalas o espera a que terminen y vuelve a borrarlo.",
+                task_ids=referencing,
+            )
+        file_dir = Path(record.original_path).parent
+        if file_dir.exists():
+            # Primero un renombrado atómico y solo después el borrado. Con
+            # `rmtree` directo, en Windows un original abierto por otro
+            # programa hacía fallar el borrado A MEDIAS: desaparecía el
+            # Markdown, la fila seguía `ready` y el fichero quedaba inservible
+            # (500 al leerlo, 409 al adjuntarlo). El renombrado de un
+            # directorio con algo abierto falla sin tocar nada.
+            doomed = file_dir.with_name(f"{file_dir.name}{_DELETING_SUFFIX}{uuid4().hex[:8]}")
+            try:
+                os.replace(file_dir, doomed)
+            except OSError as error:
+                raise FileBusy(
+                    "FILE_LOCKED",
+                    f"No se pudo borrar {record.filename} del disco ({error.strerror or error}). "
+                    "Otro programa lo tiene abierto: ciérralo y vuelve a intentarlo. "
+                    "No se ha tocado nada: el fichero sigue disponible.",
+                ) from error
+        self.db.execute("DELETE FROM ingested_files WHERE id = ?", (file_id,))
+        if repository is not None:
+            pending = repository.ingestion_task_for_file(file_id)
+            if pending is not None:
+                # Conversión aún en cola: ya no hay nada que convertir. Sin esto
+                # la tarea acababa "completada" sobre un fichero inexistente.
+                repository.request_cancel(str(pending))
+        self.purge_deleted_leftovers()
+
+    def purge_deleted_leftovers(self) -> list[Path]:
+        """Borra los directorios ya retirados por `delete_file`.
+
+        La fila ya no existe y nadie los referencia; si algo los retuvo al
+        borrar, se reintenta aquí en cada borrado posterior. Devuelve los que
+        siguen sin poder borrarse."""
         import shutil
 
-        file_dir = Path(record.original_path).parent
-        try:
-            if file_dir.exists():
-                shutil.rmtree(file_dir)
-        except OSError:
-            pass
-        self.db.execute("DELETE FROM ingested_files WHERE id = ?", (file_id,))
+        remaining: list[Path] = []
+        if not self.root.is_dir():
+            return remaining
+        for leftover in self.root.glob(f"*{_DELETING_SUFFIX}*"):
+            try:
+                shutil.rmtree(leftover)
+            except OSError:
+                logger.warning("ingestion.delete_leftover", extra={
+                    "event": "ingestion.delete_leftover", "path": str(leftover),
+                })
+                remaining.append(leftover)
+        return remaining
 
     def recover_pending(self) -> list[str]:
         rows = self.db.query_all(
@@ -679,6 +792,8 @@ class IngestionService:
             logger.exception("ingestion.task_failed", extra={
                 "event": "ingestion.task_failed", "task_id": task_id, "file_id": file_id,
             })
+            if repository.is_cancel_requested(task_id):
+                return
             repository.update_task(
                 task_id,
                 TaskStatus.failed,
@@ -688,7 +803,19 @@ class IngestionService:
             )
             return
         record = self.get(file_id)
-        if record is not None and record.status == FAILED:
+        if record is None or repository.is_cancel_requested(task_id):
+            # El fichero se borró (y su conversión se canceló) mientras esta
+            # corría: no hay resultado que escribir, y escribir `completed`
+            # pisaría el `cancelled` que ya tiene la tarea.
+            logger.info("ingestion.task_superseded", extra={
+                "event": "ingestion.task_superseded", "task_id": task_id, "file_id": file_id,
+            })
+            if not repository.is_cancel_requested(task_id):
+                # La fila desapareció por otra vía sin cancelar su conversión:
+                # se cierra igualmente, para no dejarla viva en `converting`.
+                repository.request_cancel(task_id)
+            return
+        if record.status == FAILED:
             repository.update_task(
                 task_id,
                 TaskStatus.failed,
@@ -697,7 +824,7 @@ class IngestionService:
                 clear_queue_position=True,
             )
             return
-        meta = (record.meta if record is not None else {}) or {}
+        meta = record.meta or {}
         repository.update_task(
             task_id,
             TaskStatus.completed,
@@ -834,7 +961,8 @@ class IngestionService:
         job = json.dumps({"source": source.to_json(), "ingestion": dump_settings(self.config.ingestion)})
         process = await asyncio.create_subprocess_exec(
             sys.executable, "-m", "app.ingestion.worker",
-            cwd=str(_PROJECT_ROOT),
+            cwd=os.getcwd(),
+            env=_worker_environment(),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,

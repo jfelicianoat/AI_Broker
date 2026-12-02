@@ -57,7 +57,8 @@
                 {% endif %}
                 <button class="link-button danger" type="button"
                         hx-post="/dashboard/actions/files/{{ file.id }}/delete"
-                        hx-confirm="¿Borrar {{ file.filename }}? Las tareas encoladas que lo referencien fallarán."
+                        hx-confirm="¿Borrar {{ file.filename }}? Se elimina del disco y no se puede deshacer."
+                        data-success="Fichero borrado"
                         aria-label="Borrar fichero {{ file.filename }}">Borrar</button>
               </td>
             </tr>

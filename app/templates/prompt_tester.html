@@ -180,7 +180,7 @@
             <div class="panel-heading">
               <div>
                 <h2>Ejecución</h2>
-                <p>Modelo exacto o mixture manual.</p>
+                <p>Que elija el broker, o un modelo exacto, mixture o agente.</p>
               </div>
             </div>
             <div class="form-body">
@@ -190,19 +190,30 @@
                   <option value="single" {% if form.strategy == 'single' %}selected{% endif %}>Modelo único</option>
                   <option value="mixture_of_agents" {% if form.strategy == 'mixture_of_agents' %}selected{% endif %}>Mixture of LLMs</option>
                   <option value="agent" {% if form.strategy == 'agent' %}selected{% endif %}>Agente con skills</option>
+                  <option value="auto" {% if form.strategy == 'auto' %}selected{% endif %}>Automática — el broker elige</option>
                 </select>
               </label>
+              {# Sin esta opción la página Enrutamiento mandaba "probar auto desde
+                 el probador" a un sitio donde no existía: el meta-router solo
+                 se podía ejercitar por API. #}
+              <div class="form-hint" data-show-strategy="auto">
+                {% if strategy_router_enabled %}
+                  <p>El meta-router clasifica la petición y elige estrategia (modelo único, mixture o agente) y modelos con la evidencia medida en esta máquina. La decisión y sus motivos quedan en el detalle de la tarea y en Enrutamiento.</p>
+                {% else %}
+                  <p><strong>Meta-router desactivado:</strong> la petición se resolverá a modelo único y el broker elegirá el modelo por su ranking de tiempo esperado. Para que también elija estrategia, actívalo en <a href="/dashboard/config#meta-router">Configuración</a>.</p>
+                {% endif %}
+              </div>
               <label class="field" data-show-strategy="single">
                 <span>Modelo único exacto</span>
                 {{ model_combo('single_model', form.single_model, available_models) }}
               </label>
-              <div class="check-row" data-show-strategy="single">
+              <div class="check-row" data-show-strategy="single auto">
                 <label>
                   <input type="checkbox" name="long_context_map_reduce" {% if form.long_context_map_reduce %}checked{% endif %}>
                   Trocear si los adjuntos no caben (map-reduce)
                 </label>
               </div>
-              <small class="form-hint" data-show-strategy="single">Si los documentos adjuntos exceden el contexto del modelo, el broker los procesa por fragmentos y sintetiza. Sin marcar, la tarea falla explícita (comportamiento clásico).</small>
+              <small class="form-hint" data-show-strategy="single auto">Si los documentos adjuntos exceden el contexto del modelo, el broker los procesa por fragmentos y sintetiza. Sin marcar, la tarea falla explícita (comportamiento clásico).</small>
               <div class="mixture-fields" data-show-strategy="agent">
                 <p class="form-hint">El modelo puede usar herramientas (buscar en la web, leer una URL) en un bucle hasta responder. Requiere un modelo con tools verificado.</p>
                 <label class="field">
@@ -351,7 +362,7 @@
               </div>
             </div>
             {% if request_preview %}
-              <pre class="code-preview">{{ request_preview | tojson(indent=2) }}</pre>
+              <pre class="code-preview">{{ request_preview | pretty_json }}</pre>
             {% else %}
               <div class="empty-state">
                 <strong>Sin validación todavía</strong>

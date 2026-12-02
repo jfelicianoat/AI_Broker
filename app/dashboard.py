@@ -596,6 +596,45 @@ class DashboardQueryRepository:
             total_pages=1 if rows else 0,
         )
 
+    def waiting_for_client(self, *, limit: int = 50) -> dict[str, Any]:
+        """Tareas paradas a mitad del bucle agéntico esperando al cliente.
+
+        No son cola —el despachador no puede reclamarlas hasta que el cliente
+        devuelva sus herramientas— y por eso no entran en PENDING_TASK_STATUSES
+        ni se pueden reordenar. Hasta 2026-11-20 no salían en ninguna pantalla:
+        si el cliente no volvía, la tarea quedaba viva para siempre sin forma
+        de verla ni cancelarla desde el panel."""
+        total_row = self.db.query_one(
+            "SELECT COUNT(*) AS total FROM tasks WHERE status = 'waiting_for_tools'"
+        )
+        rows = self.db.query_all(
+            """
+            SELECT id, request_id, client_id, updated_at, created_at, result_json,
+                   json_extract(request_json, '$.content.metadata.origin') AS origin
+            FROM tasks WHERE status = 'waiting_for_tools'
+            ORDER BY updated_at ASC LIMIT ?
+            """,
+            (limit,),
+        )
+        items: list[dict[str, Any]] = []
+        for row in rows:
+            result = loads_json(row["result_json"], None) or {}
+            calls = result.get("pending_tool_calls") if isinstance(result, dict) else None
+            names = [
+                str(call.get("name")) for call in (calls or [])
+                if isinstance(call, dict) and call.get("name")
+            ]
+            items.append({
+                "task_id": row["id"],
+                "request_id": row["request_id"],
+                "client": row["client_id"] or "operador",
+                "origin": row["origin"],
+                "waiting_since": _parse_dt(row["updated_at"]),
+                "created_at": _parse_dt(row["created_at"]),
+                "tools": names,
+            })
+        return {"rows": items, "total": int(total_row["total"] if total_row else 0), "limit": limit}
+
     def list_terminal_tasks(self, *, page_size: int = 25) -> DashboardTaskPage:
         rows = self.db.query_all(
             """

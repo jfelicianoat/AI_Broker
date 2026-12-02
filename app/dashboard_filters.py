@@ -8,10 +8,15 @@ from typing import Any
 STATUS_LABELS = {
     "queued": "En cola",
     "routing": "Enrutando",
+    "planning": "Preparando plan",
     "resource_planning": "Planificando",
+    "chunking": "Troceando",
     "generating": "Generando",
     "proposing": "Proponiendo",
+    "evaluating": "Evaluando",
+    "debating": "Deliberando",
     "synthesizing": "Sintetizando",
+    "verifying": "Verificando",
     "converting": "Convirtiendo",
     "waiting_for_tools": "Esperando herramientas",
     "waiting_for_memory": "Esperando memoria",
@@ -118,6 +123,25 @@ def model_value(value: Any) -> str:
     )
 
 
+def thousands(value: Any) -> str:
+    """Entero con separador de miles español: 1000000 -> "1.000.000"."""
+    try:
+        return f"{int(value):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def pretty_json(value: Any, indent: int | None = 2) -> str:
+    """JSON legible para MOSTRAR, no para incrustar en un atributo o un script.
+
+    El `tojson` de Jinja escapa todo lo que no es ASCII (`qué` sale como
+    `qu\\u00e9`) porque está pensado para meter datos en JavaScript. En un
+    `<pre>` eso convierte cualquier prompt en español en un texto ilegible. Aquí
+    se deja el texto tal cual y el autoescape de la plantilla se encarga del HTML.
+    """
+    return json.dumps(value, ensure_ascii=False, indent=indent, default=str)
+
+
 def model_compatibility_label(value: Any) -> str:
     return COMPATIBILITY_LABELS.get(_compatibility(value), "[PENDIENTE]")
 
@@ -198,6 +222,8 @@ def register_filters(env: Any) -> None:
     env.filters["short_date"] = short_date
     env.filters["ms"] = ms
     env.filters["model_value"] = model_value
+    env.filters["pretty_json"] = pretty_json
+    env.filters["thousands"] = thousands
     env.filters["model_compatibility_label"] = model_compatibility_label
     env.filters["model_compatibility_text"] = model_compatibility_text
     env.filters["model_compatibility_class"] = model_compatibility_class
